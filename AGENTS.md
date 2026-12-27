@@ -40,3 +40,12 @@ Mechanics to know before editing the theme:
 `tests/FormLayout/` has one test class per form type, extending `AbstractFlowbiteLayoutTestCase` (built on twig-bridge's `FormLayoutTestCase`, no kernel). Tests render a form and assert with XPath on the exact `class` attribute after `tailwind_merge`, so changing any `class_*` block means updating the expected strings, including the error and disabled variants, where merging drops the overridden classes.
 
 Translated strings appear as `[trans]...[/trans]` because of `StubTranslator`.
+
+`tests/Browser/` checks what XPath cannot: the computed styles once the theme is compiled with Tailwind and Flowbite (visible borders, one-row layouts, class overrides), in light and dark mode. `render.php` renders the fields to a static page and `theme.spec.js` runs the assertions on it with Playwright. Add a check there when a bug only shows in the browser.
+
+```bash
+cd tests/Browser
+npm ci && npx playwright install --only-shell chromium
+npm test
+npm test -- -g "color"
+```

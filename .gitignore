@@ -1,5 +1,8 @@
 /.coverage/
 /.phpunit.cache/
+/tests/Browser/build/
+/tests/Browser/node_modules/
+/tests/Browser/test-results/
 /vendor/
 .php-cs-fixer.cache
 composer.lock
