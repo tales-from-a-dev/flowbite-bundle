@@ -17,7 +17,7 @@ composer test -- --no-coverage tests/FormLayout/SwitchLayoutTest.php
 
 `phpunit.xml.dist` always enables coverage reports and `failOnWarning`, so a plain `composer test` exits 1 with a "PHPUnit test runner warning" when Xdebug is not in coverage mode, even though every test passes. Use `--no-coverage`, or `XDEBUG_MODE=coverage composer test` to get the report in `.coverage/`.
 
-CI runs `PHP_CS_FIXER_IGNORE_ENV=1 composer cs` and `composer test` on PHP 8.1 to 8.6 with Symfony 6.4, 7.4 and 8.2. Code must stay compatible with PHP 8.1 and Symfony 6.4.
+CI runs `composer cs` on PHP 8.1, and `composer test -- --no-coverage` on PHP 8.1 to 8.6 with Symfony 6.4, 7.4 and 8.2. Code must stay compatible with PHP 8.1 and Symfony 6.4.
 
 ## Architecture
 

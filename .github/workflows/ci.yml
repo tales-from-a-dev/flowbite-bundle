@@ -1,19 +1,51 @@
 name: ci
 
 on:
-  pull_request:
+  pull_request: ~
+  push:
     branches:
       - main
-      - '0.x'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch: ~
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  coding-standards:
+    name: coding standards
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 'Set up PHP'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - name: 'Validate composer.json'
+        run: composer validate --strict
+
+      - name: 'Install Composer dependencies'
+        uses: ramsey/composer-install@v4
+
+      - name: 'Run PHP-CS-Fixer'
+        run: composer cs
+
   tests:
     name: tests (PHP ${{ matrix.php-version }}) (Symfony ${{ matrix.symfony-version }})
 
     runs-on: ubuntu-latest
 
     strategy:
-      max-parallel: 10
       fail-fast: false
       matrix:
         php-version: [ '8.1', '8.2', '8.3', '8.4', '8.5', '8.6' ]
@@ -30,24 +62,21 @@ jobs:
             symfony-version: '8.2.*'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 'Set up PHP'
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-version }}
-          coverage: xdebug
+          coverage: none
           tools: flex
 
       - name: 'Install Composer dependencies'
         env:
           SYMFONY_REQUIRE: ${{ matrix.symfony-version }}
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
         with:
           composer-options: '--optimize-autoloader'
 
-      - name: 'Run PHP-CS-Fixer'
-        run: PHP_CS_FIXER_IGNORE_ENV=1 composer cs
-
       - name: 'Run PHPUnit'
-        run: composer test
+        run: composer test -- --no-coverage
