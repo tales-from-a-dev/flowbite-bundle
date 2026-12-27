@@ -2,7 +2,7 @@
 
 ## Overriding CSS classes
 
-All used CSS classes are contained in [Twig blocks](https://github.com/talesfromadev/flowbite-bundle/blob/main/templates/form/default.twig#L244) 
+All used CSS classes are contained in [Twig blocks](https://github.com/tales-from-a-dev/flowbite-bundle/blob/0.x/templates/form/default.html.twig#L278) 
 which allows to customize the theme very easily.
 
 Create a new theme in your `templates` directory and make it use the bundle `default` theme: 
