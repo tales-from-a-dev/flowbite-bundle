@@ -2,9 +2,6 @@
 
 declare(strict_types=1);
 
-use Symfony\Bridge\Twig\Extension\FormExtension;
-use Symfony\Bridge\Twig\Extension\TranslationExtension;
-use Symfony\Bridge\Twig\Form\TwigRendererEngine;
 use Symfony\Component\Form\Extension\Core\Type\ButtonType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -23,33 +20,13 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
-use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\Form\Forms;
 use TalesFromADev\FlowbiteBundle\Form\Type\SwitchType;
-use TalesFromADev\FlowbiteBundle\Tests\Fixtures\TailwindRuntimeFactory;
-use TalesFromADev\Twig\Extra\Tailwind\TailwindExtension;
-use TalesFromADev\Twig\Extra\Tailwind\TailwindRuntime;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
+use TalesFromADev\FlowbiteBundle\Tests\Fixtures\FormRendererFactory;
 
-$root = dirname(__DIR__, 2);
+require dirname(__DIR__, 2).'/vendor/autoload.php';
 
-require $root.'/vendor/autoload.php';
-
-$twig = new Environment(new FilesystemLoader([
-    $root.'/templates/form',
-    $root.'/vendor/symfony/twig-bridge/Resources/views/Form',
-]), ['strict_variables' => true]);
-$twig->addExtension(new FormExtension());
-$twig->addExtension(new TranslationExtension());
-$twig->addExtension(new TailwindExtension());
-
-$renderer = new FormRenderer(new TwigRendererEngine(['default.html.twig'], $twig));
-$twig->addRuntimeLoader(new FactoryRuntimeLoader([
-    FormRenderer::class => static fn (): FormRenderer => $renderer,
-    TailwindRuntime::class => TailwindRuntimeFactory::create(...),
-]));
+$renderer = FormRendererFactory::create();
 
 $fields = [
     'text' => [TextType::class],

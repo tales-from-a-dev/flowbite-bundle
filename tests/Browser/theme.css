@@ -2,4 +2,4 @@
 @import "flowbite/src/themes/default";
 @plugin "flowbite/plugin";
 @source "../../templates/**/*.html.twig";
-@source "./build/index.html";
+@source "./build/*.html";
