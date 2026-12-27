@@ -1,0 +1,42 @@
+# AGENTS.md
+
+This file provides guidance to coding agents when working with code in this repository.
+
+Symfony bundle providing a Twig form theme for Flowbite 4 / Tailwind CSS 4. The `0.x` branch maintains the pre-v4 Flowbite line, so a fix may be relevant to both `main` and `0.x`.
+
+## Commands
+
+```bash
+composer install
+composer cs        # php-cs-fixer, dry run
+composer cs:fix
+composer test -- --no-coverage
+composer test -- --no-coverage --filter testSwitchLabelError
+composer test -- --no-coverage tests/FormLayout/SwitchLayoutTest.php
+```
+
+`phpunit.xml.dist` always enables coverage reports and `failOnWarning`, so a plain `composer test` exits 1 with a "PHPUnit test runner warning" when Xdebug is not in coverage mode, even though every test passes. Use `--no-coverage`, or `XDEBUG_MODE=coverage composer test` to get the report in `.coverage/`.
+
+CI runs `PHP_CS_FIXER_IGNORE_ENV=1 composer cs` and `composer test` on PHP 8.1 to 8.4 with Symfony 6.4, 7.4 and 8.0. Code must stay compatible with PHP 8.1 and Symfony 6.4.
+
+## Architecture
+
+Nearly everything lives in `templates/form/default.html.twig`. The bundle class is empty (no services, no configuration), and `SwitchType` is the only custom form type: a `CheckboxType` child whose `switch` block prefix maps to the `switch_widget` / `switch_label` blocks.
+
+The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its blocks. Two kinds of blocks coexist:
+
+- **Rendering blocks** (`*_widget`, `*_label`, `form_row`, ...) compute the classes, merge them into `attr`, then usually delegate the markup to `parent()`.
+- **`class_*` blocks** hold only Tailwind class strings. They are the public customization API: users `{% use %}` the theme and override them. Never hardcode in a rendering block a class users may want to change, and treat renaming or removing a `class_*` block as a BC break. The full list is documented in `docs/theme_customization.md` and must be kept in sync.
+
+Mechanics to know before editing the theme:
+
+- Classes are combined as `(block('class_x') ~ ' ' ~ attr.class|default(''))|trim|tailwind_merge`. The filter comes from `tales-from-a-dev/twig-tailwind-extra` and resolves conflicts in favour of the last class, so order matters: user-supplied classes go after the defaults.
+- Error and disabled classes are not added by each widget but in `widget_attributes`, on top of the already merged classes. Compound date and time widgets are the exception: they pass `class_input_error` down to their children themselves.
+- `money_widget` and `percent_widget` pass a pre-computed `attr_class` to `form_widget_simple`, which otherwise falls back to `class_input_text`.
+- Checkbox, radio and switch render their label from the widget block, by calling `form_label(form, null, { widget: ... })`. The label blocks output nothing when `widget` is undefined, which prevents `form_row` from rendering the label twice.
+
+## Tests
+
+`tests/FormLayout/` has one test class per form type, extending `AbstractFlowbiteLayoutTestCase` (built on twig-bridge's `FormLayoutTestCase`, no kernel). Tests render a form and assert with XPath on the exact `class` attribute after `tailwind_merge`, so changing any `class_*` block means updating the expected strings, including the error and disabled variants, where merging drops the overridden classes.
+
+Translated strings appear as `[trans]...[/trans]` because of `StubTranslator`.
