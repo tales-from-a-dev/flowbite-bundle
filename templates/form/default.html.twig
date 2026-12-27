@@ -54,6 +54,9 @@
 {%- block switch_widget -%}
     {%- set attr_class = 'sr-only peer ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
+    {%- if not valid -%}
+        {%- set attr = {'aria-invalid': 'true'}|merge(attr) -%}
+    {%- endif -%}
     {{- form_label(form, null, { widget: block('checkbox_widget', 'form_div_layout.html.twig') }) -}}
 {%- endblock switch_widget -%}
 
@@ -141,15 +144,11 @@
         {{ block('form_widget_simple') }}
     {%- else -%}
         {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
-        {%- set attr_class_error = '' -%}
-        {%- if not valid -%}
-            {%- set attr_class_error = ' ' ~ block('class_input_error') -%}
-        {%- endif -%}
         <div {{ block('widget_container_attributes') }}>
             {{- date_pattern|replace({
-                '{{ year }}':  form_widget(form.year, { attr: { 'class': block('class_input_group') ~ ' ' ~ attr_class_error|trim|tailwind_merge }}),
-                '{{ month }}': form_widget(form.month, { attr: { 'class': block('class_input_group') ~ ' ' ~ attr_class_error|trim|tailwind_merge }}),
-                '{{ day }}':   form_widget(form.day, { attr: { 'class': block('class_input_group') ~ ' ' ~ attr_class_error|trim|tailwind_merge }}),
+                '{{ year }}':  form_widget(form.year, { valid: valid, attr: { 'class': block('class_input_group') }}),
+                '{{ month }}': form_widget(form.month, { valid: valid, attr: { 'class': block('class_input_group') }}),
+                '{{ day }}':   form_widget(form.day, { valid: valid, attr: { 'class': block('class_input_group') }}),
             })|raw -}}
         </div>
     {%- endif -%}
@@ -160,19 +159,15 @@
         {{ block('form_widget_simple') }}
     {%- else -%}
         {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
-        {%- set attr_class_error = '' -%}
-        {%- if not valid -%}
-            {%- set attr_class_error = ' ' ~ block('class_input_error') -%}
-        {%- endif -%}
         <div {{ block('widget_container_attributes') }}>
-            {{- form_widget(form.hour, { attr: { 'class': ((with_minutes or with_seconds ? block('class_widget_addon_append') : '') ~ ' ' ~ attr_class_error)|trim|tailwind_merge }}) -}}
+            {{- form_widget(form.hour, { valid: valid, attr: { 'class': with_minutes or with_seconds ? block('class_widget_addon_append') : '' }}) -}}
             {%- if with_minutes -%}
                 <span class="{{ block('class_time_separator') }}">:</span>
-                {{- form_widget(form.minute, { attr: { 'class': ((with_seconds ? 'rounded-none' : block('class_widget_addon_prepend')) ~ ' ' ~ attr_class_error|trim|tailwind_merge) }}) -}}
+                {{- form_widget(form.minute, { valid: valid, attr: { 'class': with_seconds ? 'rounded-none' : block('class_widget_addon_prepend') }}) -}}
             {%- endif -%}
             {%- if with_seconds -%}
                 <span class="{{ block('class_time_separator') }}">:</span>
-                {{- form_widget(form.second, { attr: { 'class': (block('class_widget_addon_prepend') ~ ' ' ~ attr_class_error)|trim|tailwind_merge }}) -}}
+                {{- form_widget(form.second, { valid: valid, attr: { 'class': block('class_widget_addon_prepend') }}) -}}
             {%- endif -%}
         </div>
     {%- endif -%}
@@ -360,6 +355,9 @@
     {%- set attr_class = attr.class|default('') -%}
     {%- if not valid %}
         {%- set attr_class = attr_class ~ ' ' ~ block('class_input_error') -%}
+        {%- if type|default('') != 'hidden' -%}
+            {%- set attr = {'aria-invalid': 'true'}|merge(attr) -%}
+        {%- endif -%}
     {% endif -%}
     {%- if disabled %}
         {%- set attr_class = attr_class ~ ' ' ~ block('class_input_disabled') -%}
