@@ -2,7 +2,7 @@
 
 This file provides guidance to coding agents when working with code in this repository.
 
-Symfony bundle providing a Twig form theme for Flowbite 4 / Tailwind CSS 4. The `0.x` branch maintains the pre-v4 Flowbite line, so a fix may be relevant to both `main` and `0.x`.
+Symfony bundle providing a Twig form theme for Flowbite 4 and 5 / Tailwind CSS 4. The `0.x` branch maintains the pre-v4 Flowbite line, so a fix may be relevant to both `main` and `0.x`.
 
 ## Commands
 

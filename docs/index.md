@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-This bundle requires **PHP 8.1+**, **Symfony 6.4+** and **Flowbite 4.0+**.
+This bundle requires **PHP 8.1+**, **Symfony 6.4+** and **Flowbite 4 or 5**.
 
 ## Installation
 
