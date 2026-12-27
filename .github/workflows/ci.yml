@@ -116,3 +116,18 @@ jobs:
       - name: 'Run browser tests'
         working-directory: tests/Browser
         run: npm test
+
+  all-tests-passed:
+    name: all tests passed
+
+    # GitHub reports a skipped job as successful, even when it is a required check
+    if: always()
+
+    needs: [ coding-standards, tests, browser-tests ]
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 'Fail unless every job succeeded'
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

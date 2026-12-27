@@ -19,6 +19,8 @@ composer test -- --no-coverage tests/FormLayout/SwitchLayoutTest.php
 
 CI runs `composer cs` on PHP 8.1, and `composer test -- --no-coverage` on PHP 8.1 to 8.6 with Symfony 6.4, 7.4 and 8.2. Code must stay compatible with PHP 8.1 and Symfony 6.4.
 
+The `all tests passed` job of the CI fails unless every other job succeeded: add any new job to its `needs`.
+
 ## Architecture
 
 Nearly everything lives in `templates/form/default.html.twig`. The bundle class only prepends the `tailwind_merge` configuration that registers Flowbite's radius names (it has no service or configuration of its own), and there are two custom form types. `SwitchType` is a `CheckboxType` child whose `switch` block prefix maps to the `switch_widget` / `switch_label` blocks. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders both the input and its label.
