@@ -11,7 +11,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/cli": "^4.3.5",
-    "flowbite": "^4.0.2",
+    "flowbite": "^5.0.0",
     "inter-ui": "^4.1.1",
     "tailwindcss": "^4.3.5"
   }
