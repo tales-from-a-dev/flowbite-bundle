@@ -312,9 +312,9 @@
     {%- if help is not empty -%}
         {%- set help_attr_class = block('class_help_text') ~ ' ' ~ help_attr.class|default('') -%}
         {%- set help_attr = help_attr|merge({'class': help_attr_class|trim|tailwind_merge}) -%}
-        <p id="{{ id }}_help"{% with { attr: help_attr } %}{{ block('attributes') }}{% endwith %}>
+        <div id="{{ id }}_help"{% with { attr: help_attr } %}{{ block('attributes') }}{% endwith %}>
             {{- block('form_help_content') -}}
-        </p>
+        </div>
     {%- endif -%}
 {%- endblock form_help %}
 

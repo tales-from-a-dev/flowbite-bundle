@@ -65,7 +65,7 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
         $html = $this->renderHelp($form->createView());
 
         $this->assertMatchesXpath($html,
-            '/p
+            '/div
                 [@id="name_help"]
                 [@class="mt-2.5 text-sm text-body"]
                 [.="[trans]Help text test![/trans]"]
@@ -84,12 +84,21 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
         $html = $this->renderHelp($form->createView());
 
         $this->assertMatchesXpath($html,
-            '/p
+            '/div
                 [@id="name_help"]
                 [@class="mt-2.5 text-sm text-body my&class"]
                 [.="[trans]Help text test![/trans]"]
             '
         );
+    }
+
+    public function testHelpAcceptsBlockHtml(): void
+    {
+        $form = $this->factory->createNamed('name', TextType::class, null, ['help' => '<ul><li>Help text</li></ul>', 'help_html' => true, 'translation_domain' => false]);
+
+        $html = $this->renderHelp($form->createView());
+
+        $this->assertMatchesXpath($html, '/div[@id="name_help"]/ul/li[.="Help text"]');
     }
 
     public function testErrorLabel(): void
@@ -129,7 +138,7 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
                         [@id="name_error_0"]
                     /following-sibling::p
                         [@id="name_error_1"]
-                    /following-sibling::p
+                    /following-sibling::div
                         [@id="name_help"]
                 ]
             '
