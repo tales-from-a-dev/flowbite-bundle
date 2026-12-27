@@ -2,14 +2,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "php render.php && tailwindcss -i theme.css -o build/theme.css",
+    "build": "php render.php && php demo.php && tailwindcss -i theme.css -o build/theme.css",
     "pretest": "npm run build",
-    "test": "playwright test"
+    "test": "playwright test",
+    "prescreenshots": "npm run build",
+    "screenshots": "node screenshots.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/cli": "^4.3.5",
     "flowbite": "^4.0.2",
+    "inter-ui": "^4.1.1",
     "tailwindcss": "^4.3.5"
   }
 }

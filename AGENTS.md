@@ -49,3 +49,5 @@ npm ci && npx playwright install --only-shell chromium
 npm test
 npm test -- -g "color"
 ```
+
+`npm run screenshots`, in the same directory, regenerates the images of `docs/screenshots/` from `DemoType`, with the errors listed in `demo.php`. It needs Firefox (`npx playwright install firefox`), the only browser where Flowbite colors the filled part of a range. Run it after a visible change of the theme. CI does not compare the images, but it does build the page.
