@@ -5,8 +5,15 @@ declare(strict_types=1);
 namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
+use TalesFromADev\FlowbiteBundle\Form\Type\CardChoiceType;
+use TalesFromADev\FlowbiteBundle\Form\Type\SwitchType;
 use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
 
 final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
@@ -174,5 +181,36 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
         yield ['rounded-0'];
         yield ['rounded-xxs'];
         yield ['rounded-2xl'];
+    }
+
+    /**
+     * @param class-string         $type
+     * @param array<string, mixed> $options
+     */
+    #[DataProvider('invalidProvider')]
+    public function testInvalidWidgetWithoutItsRow(string $type, array $options, int $controls): void
+    {
+        $form = $this->factory->createNamed('name', $type, null, $options);
+        $form->submit(null);
+        $form->addError(new FormError('[trans]Error message[/trans]'));
+
+        $html = $this->renderWidget($form->createView());
+
+        $this->assertSame($controls, substr_count($html, 'aria-invalid="true"'));
+    }
+
+    public static function invalidProvider(): \Generator
+    {
+        $choices = ['choices' => ['Foo' => 'foo', 'Bar' => 'bar']];
+
+        yield 'text' => [TextType::class, [], 1];
+        yield 'textarea' => [TextareaType::class, [], 1];
+        yield 'select' => [ChoiceType::class, $choices, 1];
+        yield 'expanded choice' => [ChoiceType::class, ['expanded' => true] + $choices, 2];
+        yield 'card choice' => [CardChoiceType::class, $choices, 2];
+        yield 'checkbox' => [CheckboxType::class, [], 1];
+        yield 'switch' => [SwitchType::class, [], 1];
+        yield 'date' => [DateType::class, ['widget' => 'choice'], 3];
+        yield 'hidden' => [HiddenType::class, [], 0];
     }
 }
