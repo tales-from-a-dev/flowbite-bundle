@@ -22,7 +22,7 @@ final class RadioLayoutTest extends AbstractFlowbiteLayoutTestCase
                         [@type="radio"]
                         [@name="name"]
                         [@id="name"]
-                        [@class="size-4 text-neutral-primary bg-neutral-secondary-medium rounded-full border border-default appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
+                        [@class="size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
                         [@value="1"]
                     /following-sibling::label
                         [@class="select-none ms-2 text-sm font-medium text-heading"]
@@ -48,5 +48,28 @@ final class RadioLayoutTest extends AbstractFlowbiteLayoutTestCase
                 ]
             '
         );
+    }
+
+    public function testRadioDisabled(): void
+    {
+        $form = $this->factory->createNamed('name', RadioType::class, false, ['disabled' => true]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [
+                    ./input
+                        [@disabled="disabled"]
+                    /following-sibling::label
+                        [@class="select-none ms-2 text-sm font-medium text-fg-disabled"]
+                ]
+            '
+        );
+    }
+
+    public function testRadioWithoutLabel(): void
+    {
+        $form = $this->factory->createNamed('name', RadioType::class, false, ['label' => false]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [], '/div[./input][not(./label)]');
     }
 }

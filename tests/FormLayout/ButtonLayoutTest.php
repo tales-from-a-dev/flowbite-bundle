@@ -24,4 +24,16 @@ final class ButtonLayoutTest extends AbstractFlowbiteLayoutTestCase
             ]'
         );
     }
+
+    public function testButtonDisabled(): void
+    {
+        $form = $this->factory->createNamed('name', ButtonType::class, null, ['disabled' => true]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/button
+            [@disabled="disabled"]
+            [@class="box-border border shadow-xs font-medium text-sm leading-5 rounded-base px-4 py-2.5 focus:ring-4 focus:ring-neutral-tertiary focus:outline-none text-fg-disabled bg-disabled border-default-medium cursor-not-allowed hover:text-fg-disabled hover:bg-disabled"]
+            '
+        );
+    }
 }

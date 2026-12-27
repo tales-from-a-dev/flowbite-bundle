@@ -12,6 +12,8 @@
             {%- set attr_class = block('class_input_range') -%}
         {%- elseif type == 'file' -%}
             {%- set attr_class = block('class_input_file') -%}
+        {%- elseif type == 'color' -%}
+            {%- set attr_class = block('class_input_color') -%}
         {%- endif -%}
         {%- set attr_class = attr_class ~ ' ' ~ attr.class|default('') -%}
         {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
@@ -32,19 +34,22 @@
 {%- endblock choice_widget_collapsed -%}
 
 {%- block checkbox_widget -%}
+    {%- set valid = valid and not (form.parent.vars.expanded|default(false) and not form.parent.vars.valid) -%}
     {%- set attr_class = block('class_input_checkbox') ~ ' ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
-    {{- form_label(form, null, { widget: parent() }) -}}
+    {{- form_label(form, null, { widget: parent(), valid: valid }) -}}
 {%- endblock checkbox_widget -%}
 
 {%- block radio_widget -%}
+    {%- set valid = valid and not (form.parent.vars.expanded|default(false) and not form.parent.vars.valid) -%}
     {%- set attr_class = block('class_input_radio') ~ ' ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
-    {{- form_label(form, null, { widget: parent() }) -}}
+    {{- form_label(form, null, { widget: parent(), valid: valid }) -}}
 {%- endblock radio_widget -%}
 
 {%- block switch_widget -%}
-    {%- set attr = attr|merge({'class': 'sr-only peer'}) -%}
+    {%- set attr_class = 'sr-only peer ' ~ attr.class|default('') -%}
+    {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
     {{- form_label(form, null, { widget: block('checkbox_widget', 'form_div_layout.html.twig') }) -}}
 {%- endblock switch_widget -%}
 
@@ -84,7 +89,7 @@
     {%- if widget == 'single_text' -%}
         {{ block('form_widget_simple') }}
     {%- else -%}
-        {%- set attr = attr|merge({'class': attr.class|default('flex')|trim}) -%}
+        {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
         {%- set attr_class_error = '' -%}
         {%- if not valid -%}
             {%- set attr_class_error = ' ' ~ block('class_input_error') -%}
@@ -103,7 +108,7 @@
     {%- if widget == 'single_text' -%}
         {{ block('form_widget_simple') }}
     {%- else -%}
-        {%- set attr = attr|merge({'class': attr.class|default('flex')|trim}) -%}
+        {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
         {%- set attr_class_error = '' -%}
         {%- if not valid -%}
             {%- set attr_class_error = ' ' ~ block('class_input_error') -%}
@@ -122,14 +127,63 @@
     {%- endif -%}
 {%- endblock time_widget -%}
 
+{%- block datetime_widget -%}
+    {%- if widget == 'single_text' -%}
+        {{- block('form_widget_simple') -}}
+    {%- else -%}
+        {%- set attr = attr|merge({'class': ('flex flex-col gap-2.5 ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
+        <div {{ block('widget_container_attributes') }}>
+            {{- form_errors(form.date) -}}
+            {{- form_errors(form.time) -}}
+            {{- form_widget(form.date, { valid: valid }) -}}
+            {{- form_widget(form.time, { valid: valid }) -}}
+        </div>
+    {%- endif -%}
+{%- endblock datetime_widget -%}
+
+{%- block dateinterval_widget -%}
+    {%- if widget == 'single_text' -%}
+        {{- block('form_widget_simple') -}}
+    {%- else -%}
+        {%- set attr = attr|merge({'class': ('flex flex-wrap gap-2.5 ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
+        <div {{ block('widget_container_attributes') }}>
+            {%- for child in form -%}
+                {%- if child.vars.name == 'invert' -%}
+                    <div class="w-full">
+                        {{- form_widget(child) -}}
+                    </div>
+                {%- else -%}
+                    <div class="flex-1 min-w-20">
+                        {{- form_label(child) -}}
+                        {{- form_widget(child, { valid: valid }) -}}
+                    </div>
+                {%- endif -%}
+            {%- endfor -%}
+        </div>
+    {%- endif -%}
+{%- endblock dateinterval_widget -%}
+
+{%- block week_widget -%}
+    {%- if widget == 'single_text' -%}
+        {{- block('form_widget_simple') -}}
+    {%- else -%}
+        {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
+        <div {{ block('widget_container_attributes') }}>
+            {{- form_widget(form.year, { valid: valid, attr: { 'class': block('class_widget_addon_append') } }) -}}
+            <span class="{{ block('class_week_separator') }}">-</span>
+            {{- form_widget(form.week, { valid: valid, attr: { 'class': block('class_widget_addon_prepend') } }) -}}
+        </div>
+    {%- endif -%}
+{%- endblock week_widget -%}
+
 {%- block button_widget -%}
-    {%- set attr_class = block('class_button') ~ ' ' ~ attr.class|default('') -%}
+    {%- set attr_class = block('class_button') ~ ' ' ~ (disabled ? block('class_button_disabled')) ~ ' ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
     {{- parent() -}}
 {%- endblock button_widget %}
 
 {%- block submit_widget -%}
-    {%- set attr_class = block('class_submit') ~ ' ' ~ attr.class|default('') -%}
+    {%- set attr_class = block('class_submit') ~ ' ' ~ (disabled ? block('class_button_disabled')) ~ ' ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
     {{- block('submit_widget', 'form_div_layout.html.twig') -}}
 {%- endblock submit_widget %}
@@ -155,29 +209,18 @@
 {%- block checkbox_radio_label -%}
     {#- Do not display the label if widget is not defined in order to prevent double label rendering -#}
     {%- if widget is defined -%}
-        {%- if checked -%}
-            {%- if form.parent is rootform -%}
-                {%- if form.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- else -%}
-                {%- if form.parent.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- endif -%}
-        {%- endif -%}
-        {%- set label_attr_class = (valid ? block('class_input_radio_label') : block('class_input_radio_label_error')) ~ ' ' ~ label_attr.class|default('') -%}
+        {%- set label_attr_class = (valid ? block('class_input_radio_label') : block('class_input_radio_label_error')) ~ ' ' ~ (valid and disabled ? block('class_input_radio_label_disabled')) ~ ' ' ~ label_attr.class|default('') -%}
         {%- set label_attr = label_attr|merge({'class': label_attr_class|trim|tailwind_merge}) -%}
         {%- if not compound -%}
             {% set label_attr = label_attr|merge({'for': id}) %}
         {%- endif -%}
         <div class="flex items-center">
             {{ widget|raw }}
-            <label{% with { attr: label_attr } %}{{ block('attributes') }}{% endwith %}>
-                {%- if label is not same as(false) -%}
+            {%- if label is not same as(false) -%}
+                <label{% with { attr: label_attr } %}{{ block('attributes') }}{% endwith %}>
                     {{- block('form_label_content') -}}
-                {%- endif -%}
-            </label>
+                </label>
+            {%- endif -%}
         </div>
     {%- endif -%}
 {%- endblock checkbox_radio_label %}
@@ -193,19 +236,8 @@
 {% block switch_label -%}
     {#- Do not display the label if widget is not defined in order to prevent double label rendering -#}
     {%- if widget is defined -%}
-        {%- if checked -%}
-            {%- if form.parent is rootform -%}
-                {%- if form.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- else -%}
-                {%- if form.parent.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- endif -%}
-        {%- endif -%}
-        {%- set label_attr_class = (valid ? block('class_input_switch_label') : block('class_input_switch_label_error')) ~ ' ' ~ label_attr.class|default('') -%}
-        {%- set label_container_attr_class = block('class_input_switch_label_container') ~ ' ' ~ label_container_attr.class|default('') -%}
+        {%- set label_attr_class = (valid ? block('class_input_switch_label') : block('class_input_switch_label_error')) ~ ' ' ~ (valid and disabled ? block('class_input_switch_label_disabled')) ~ ' ' ~ label_attr.class|default('') -%}
+        {%- set label_container_attr_class = block('class_input_switch_label_container') ~ ' ' ~ (disabled ? block('class_input_switch_label_container_disabled')) ~ ' ' ~ label_container_attr.class|default('') -%}
         {%- set label_attr = label_attr|merge({'class': label_attr_class|trim|tailwind_merge})  -%}
         {%- set label_container_attr = label_container_attr|merge({'class': label_container_attr_class|trim|tailwind_merge}) -%}
         {%- if not compound -%}
@@ -213,7 +245,7 @@
         {%- endif -%}
         <label{% with { attr: label_container_attr } %}{{ block('attributes') }}{% endwith %}>
             {{ widget|raw }}
-            <div class="{{ block('class_input_switch') }}"></div>
+            <div class="{{ (block('class_input_switch') ~ ' ' ~ (disabled ? block('class_input_switch_disabled')))|trim|tailwind_merge }}"></div>
             {%- if label is not same as(false) -%}
                 <span{% with { attr: label_attr } %}{{ block('attributes') }}{% endwith %}>
                     {{- block('form_label_content') -}}
@@ -239,13 +271,23 @@
 
 {%- block form_row -%}
     {%- set row_attr = row_attr|merge({'class': (row_attr.class|default('mb-3'))|trim|tailwind_merge}) -%}
-    {%- set widget_attr = {} -%}
+    {%- set aria_attr = {} -%}
+    {%- set aria_describedby = [] -%}
+    {%- for key, error in errors -%}
+        {%- set aria_describedby = aria_describedby|merge([id ~ '_error_' ~ key]) -%}
+    {%- endfor -%}
+    {%- if errors|length > 0 -%}
+        {%- set aria_attr = aria_attr|merge({'aria-invalid': 'true'}) -%}
+    {%- endif -%}
     {%- if help is not empty -%}
-        {%- set widget_attr = {attr: {'aria-describedby': id ~"_help"}} -%}
+        {%- set aria_describedby = aria_describedby|merge([id ~ '_help']) -%}
+    {%- endif -%}
+    {%- if aria_describedby is not empty -%}
+        {%- set aria_attr = aria_attr|merge({'aria-describedby': aria_describedby|join(' ')}) -%}
     {%- endif -%}
     <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
         {{- form_label(form) -}}
-        {{- form_widget(form, widget_attr) -}}
+        {{- form_widget(form, aria_attr is empty ? {} : { attr: aria_attr }) -}}
         {{- form_errors(form) -}}
         {{- form_help(form) -}}
     </div>
@@ -305,8 +347,12 @@
     bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full shadow-xs cursor-pointer focus:ring-brand focus:border-brand placeholder:text-body
 {%- endblock class_input_file %}
 
+{% block class_input_color -%}
+    bg-neutral-secondary-medium border border-default-medium rounded-base block w-full h-10.5 p-1.5 shadow-xs cursor-pointer focus:ring-brand focus:border-brand
+{%- endblock class_input_color %}
+
 {% block class_input_radio -%}
-    size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border border-default appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle
+    size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle
 {%- endblock class_input_radio %}
 
 {% block class_input_checkbox -%}
@@ -361,6 +407,10 @@
     {{ block('class_addon') }}
 {%- endblock class_time_separator %}
 
+{% block class_week_separator -%}
+    {{ block('class_addon') }}
+{%- endblock class_week_separator %}
+
 {% block class_help_text -%}
     mt-2.5 text-sm text-body
 {%- endblock class_help_text %}
@@ -388,3 +438,23 @@
 {% block class_input_disabled -%}
     disabled:text-fg-disabled disabled:cursor-not-allowed
 {%- endblock class_input_disabled %}
+
+{% block class_input_radio_label_disabled -%}
+    text-fg-disabled
+{%- endblock class_input_radio_label_disabled %}
+
+{% block class_input_switch_disabled -%}
+    bg-neutral-tertiary
+{%- endblock class_input_switch_disabled %}
+
+{% block class_input_switch_label_disabled -%}
+    {{ block('class_input_radio_label_disabled') }}
+{%- endblock class_input_switch_label_disabled %}
+
+{% block class_input_switch_label_container_disabled -%}
+    cursor-not-allowed
+{%- endblock class_input_switch_label_container_disabled %}
+
+{% block class_button_disabled -%}
+    text-fg-disabled bg-disabled border-default-medium cursor-not-allowed hover:text-fg-disabled hover:bg-disabled
+{%- endblock class_button_disabled %}

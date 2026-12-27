@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -96,6 +95,5 @@ final class TextLayoutTest extends AbstractFlowbiteLayoutTestCase
         yield PasswordType::class => [PasswordType::class, null, 'password'];
         yield SearchType::class => [SearchType::class, '1', 'search'];
         yield TelType::class => [TelType::class, '0123456789', 'tel'];
-        yield ColorType::class => [ColorType::class, '#ffffff', 'color'];
     }
 }

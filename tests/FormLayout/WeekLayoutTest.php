@@ -45,7 +45,7 @@ final class WeekLayoutTest extends AbstractFlowbiteLayoutTestCase
                     ./select
                         [@id="name_year"]
                         [@name="name[year]"]
-                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body"]
+                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body rounded-e-none"]
                         [
                             ./option
                                 [@value="'.$data['year'].'"]
@@ -54,7 +54,7 @@ final class WeekLayoutTest extends AbstractFlowbiteLayoutTestCase
                     /following-sibling::select
                         [@id="name_week"]
                         [@name="name[week]"]
-                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body"]
+                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body rounded-s-none"]
                         [
                             ./option
                                 [@value="'.$data['week'].'"]
@@ -81,13 +81,13 @@ final class WeekLayoutTest extends AbstractFlowbiteLayoutTestCase
                         [@type="number"]
                         [@id="name_year"]
                         [@name="name[year]"]
-                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body"]
+                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body rounded-e-none"]
                         [@value="2000"]
                     /following-sibling::input
                         [@type="number"]
                         [@id="name_week"]
                         [@name="name[week]"]
-                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body"]
+                        [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body rounded-s-none"]
                         [@value="1"]
                 ]
                 [count(./input)=2]
@@ -110,6 +110,24 @@ final class WeekLayoutTest extends AbstractFlowbiteLayoutTestCase
                 [@name="name"]
                 [@id="name"]
                 [@class="border text-sm rounded-base block w-full px-3 py-2.5 shadow-xs bg-danger-soft border-danger-subtle text-fg-danger-strong focus:ring-danger focus:border-danger placeholder:text-fg-danger-strong"]
+            '
+        );
+    }
+
+    public function testWeekChoicesError(): void
+    {
+        $form = $this->factory->createNamed('name', WeekType::class, null, [
+            'input' => 'array',
+            'widget' => 'choice',
+        ]);
+        $form->submit([]);
+        $form->addError(new FormError('[trans]Error message[/trans]'));
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [@class="flex"]
+                [count(./select[contains(@class, "border-danger-subtle")])=2]
+                [./span[.="-"]]
             '
         );
     }
