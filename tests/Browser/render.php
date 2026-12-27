@@ -76,6 +76,7 @@ $cases = [
     'switch-on' => [SwitchType::class, ['data' => true]],
     'date-with-class' => [DateType::class, ['widget' => 'choice', 'attr' => ['class' => 'mt-1']]],
     'time-with-class' => [TimeType::class, ['widget' => 'choice', 'attr' => ['class' => 'mt-1']]],
+    'datetime-with-flex' => [DateTimeType::class, ['widget' => 'choice', 'attr' => ['class' => 'flex gap-2']]],
 ];
 foreach ($fields as $name => $field) {
     [$type, $options] = $field + [1 => []];

@@ -17,7 +17,7 @@ final class DateTimeLayoutTest extends AbstractFlowbiteLayoutTestCase
         $this->assertWidgetMatchesXpath($form->createView(), [],
             '/div
                 [@id="name"]
-                [@class="flex flex-col gap-2.5"]
+                [@class="grid gap-2.5"]
                 [
                     ./div
                         [@id="name_date"]
@@ -27,6 +27,18 @@ final class DateTimeLayoutTest extends AbstractFlowbiteLayoutTestCase
                         [count(./select)=2]
                 ]
                 [not(.//select[contains(@class, "danger")])]
+            '
+        );
+    }
+
+    public function testDateTimeWithDisplayClass(): void
+    {
+        $form = $this->factory->createNamed('name', DateTimeType::class, null, ['widget' => 'choice', 'attr' => ['class' => 'flex gap-2']]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [@id="name"]
+                [@class="flex gap-2"]
             '
         );
     }
