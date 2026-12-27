@@ -155,6 +155,29 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
         );
     }
 
+    /**
+     * @param class-string         $type
+     * @param array<string, mixed> $options
+     */
+    #[DataProvider('describedProvider')]
+    public function testRowKeepsTheDescriptionOfTheUser(string $type, array $options): void
+    {
+        $form = $this->factory->createNamed('name', $type, null, $options + ['help' => 'Help text test!', 'attr' => ['aria-describedby' => 'custom']]);
+        $form->submit(null);
+        $form->addError(new FormError('[trans]Error message[/trans]'));
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html, '//*[@id="name"][@aria-describedby="custom name_error_0 name_help"]');
+    }
+
+    public static function describedProvider(): \Generator
+    {
+        yield 'text' => [TextType::class, []];
+        yield 'checkbox' => [CheckboxType::class, []];
+        yield 'date' => [DateType::class, ['widget' => 'choice']];
+    }
+
     public function testRowWithoutHelpAndErrors(): void
     {
         $form = $this->factory->createNamed('name', TextType::class);
