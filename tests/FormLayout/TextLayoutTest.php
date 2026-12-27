@@ -20,9 +20,9 @@ use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
 final class TextLayoutTest extends AbstractFlowbiteLayoutTestCase
 {
     #[DataProvider('inputProvider')]
-    public function testInput(string $classType, mixed $data, string $inputType): void
+    public function testInput(string $classType, mixed $data, string $inputType, array $options = []): void
     {
-        $form = $this->factory->createNamed('name', $classType, $data);
+        $form = $this->factory->createNamed('name', $classType, $data, $options);
 
         $this->assertWidgetMatchesXpath($form->createView(), [], \sprintf(
             '/input
@@ -38,9 +38,9 @@ final class TextLayoutTest extends AbstractFlowbiteLayoutTestCase
     }
 
     #[DataProvider('inputProvider')]
-    public function testInputError(string $classType, mixed $data, string $inputType): void
+    public function testInputError(string $classType, mixed $data, string $inputType, array $options = []): void
     {
-        $form = $this->factory->createNamed('name', $classType, $data);
+        $form = $this->factory->createNamed('name', $classType, $data, $options);
         $form->addError(new FormError('[trans]Error message[/trans]'));
         $form->submit([]);
 
@@ -56,9 +56,9 @@ final class TextLayoutTest extends AbstractFlowbiteLayoutTestCase
     }
 
     #[DataProvider('inputProvider')]
-    public function testInputDisabled(string $classType, mixed $data, string $inputType): void
+    public function testInputDisabled(string $classType, mixed $data, string $inputType, array $options = []): void
     {
-        $form = $this->factory->createNamed('name', $classType, $data, ['disabled' => true]);
+        $form = $this->factory->createNamed('name', $classType, $data, ['disabled' => true] + $options);
         $form->submit([]);
 
         $this->assertWidgetMatchesXpath($form->createView(), [], \sprintf(
@@ -96,7 +96,8 @@ final class TextLayoutTest extends AbstractFlowbiteLayoutTestCase
         yield NumberType::class => [NumberType::class, 1234.56, 'text'];
         yield PasswordType::class => [PasswordType::class, null, 'password'];
         yield SearchType::class => [SearchType::class, '1', 'search'];
-        yield UrlType::class => [UrlType::class, 'https://example.com', 'text'];
+        yield UrlType::class.' with default protocol' => [UrlType::class, 'https://example.com', 'text', ['default_protocol' => 'http']];
+        yield UrlType::class.' without default protocol' => [UrlType::class, 'https://example.com', 'url', ['default_protocol' => null]];
         yield TelType::class => [TelType::class, '0123456789', 'tel'];
         yield ColorType::class => [ColorType::class, '#ffffff', 'color'];
     }
