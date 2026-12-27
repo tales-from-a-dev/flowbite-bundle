@@ -36,6 +36,22 @@ twig:
         - 'form/layout.html.twig'
 ```
 
+## Merging of CSS classes
+
+Classes passed through the `attr` option are merged with those of the theme, and yours win in case of conflict. The bundle registers the radius names added by Flowbite (`rounded-0`, `rounded-xxs` and `rounded-base`) so that they are part of it.
+
+If you define your own `additional_configuration`, it replaces the one of the bundle, so keep these names in it:
+
+```yaml
+# config/packages/tales_from_a_dev_twig_extra_tailwind.yaml
+
+tales_from_a_dev_twig_extra_tailwind:
+    tailwind_merge:
+        additional_configuration:
+            theme:
+                radius: ['0', 'xxs', 'base']
+```
+
 ## Class blocks list
 
 Here is a list of all available class blocks:
@@ -49,6 +65,7 @@ Here is a list of all available class blocks:
   * class_input_text
   * class_input_range
   * class_input_file
+  * class_input_color
   * class_input_radio
   * class_input_checkbox
   * class_input_switch
@@ -67,6 +84,7 @@ Here is a list of all available class blocks:
   * class_addon_prepend
   * class_addon_append
   * class_time_separator
+  * class_week_separator
   * class_help_text
 * Error
   * class_label_error
@@ -75,4 +93,9 @@ Here is a list of all available class blocks:
   * class_input_error
   * class_text_error
 * Disabled
-  * class_input_disabled 
+  * class_input_disabled
+  * class_input_radio_label_disabled
+  * class_input_switch_disabled
+  * class_input_switch_label_disabled
+  * class_input_switch_label_container_disabled
+  * class_button_disabled

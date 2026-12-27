@@ -82,7 +82,7 @@ final class TimeLayoutTest extends AbstractFlowbiteLayoutTestCase
                 /following-sibling::select
                     [@name="name[minute]"]
                     [@id="name_minute"]
-                    [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body rounded-none"]
+                    [@class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm block w-full px-3 py-2.5 shadow-xs focus:ring-brand focus:border-brand placeholder:text-body rounded-none"]
                     [not(@size)]
                     [
                         ./option
@@ -174,5 +174,17 @@ final class TimeLayoutTest extends AbstractFlowbiteLayoutTestCase
             [@name="name"]
             [@class="border text-sm rounded-base block w-full px-3 py-2.5 shadow-xs bg-danger-soft border-danger-subtle text-fg-danger-strong focus:ring-danger focus:border-danger placeholder:text-fg-danger-strong"]'
         );
+    }
+
+    public function testTimeWithAttrClass(): void
+    {
+        $form = $this->factory->createNamed('name', TimeType::class, null, [
+            'widget' => 'choice',
+            'attr' => [
+                'class' => 'my-class',
+            ],
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [], '/div[@class="flex my-class"]');
     }
 }

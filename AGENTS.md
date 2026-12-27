@@ -21,7 +21,7 @@ CI runs `composer cs` on PHP 8.1, and `composer test -- --no-coverage` on PHP 8.
 
 ## Architecture
 
-Nearly everything lives in `templates/form/default.html.twig`. The bundle class is empty (no services, no configuration), and `SwitchType` is the only custom form type: a `CheckboxType` child whose `switch` block prefix maps to the `switch_widget` / `switch_label` blocks.
+Nearly everything lives in `templates/form/default.html.twig`. The bundle class only prepends the `tailwind_merge` configuration that registers Flowbite's radius names (it has no service or configuration of its own), and `SwitchType` is the only custom form type: a `CheckboxType` child whose `switch` block prefix maps to the `switch_widget` / `switch_label` blocks.
 
 The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its blocks. Two kinds of blocks coexist:
 
@@ -31,9 +31,9 @@ The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its b
 Mechanics to know before editing the theme:
 
 - Classes are combined as `(block('class_x') ~ ' ' ~ attr.class|default(''))|trim|tailwind_merge`. The filter comes from `tales-from-a-dev/twig-tailwind-extra` and resolves conflicts in favour of the last class, so order matters: user-supplied classes go after the defaults.
-- Error and disabled classes are not added by each widget but in `widget_attributes`, on top of the already merged classes. Compound date and time widgets are the exception: they pass `class_input_error` down to their children themselves.
+- Error and disabled classes are not added by each widget but in `widget_attributes`, on top of the already merged classes. Buttons and the labels and track of checkboxes, radios and switches add their own `class_*_disabled` block. Compound widgets pass their error state down to their children, through `class_input_error` (date, time) or the `valid` variable (date-time, date interval, week).
 - `money_widget` and `percent_widget` pass a pre-computed `attr_class` to `form_widget_simple`, which otherwise falls back to `class_input_text`.
-- Checkbox, radio and switch render their label from the widget block, by calling `form_label(form, null, { widget: ... })`. The label blocks output nothing when `widget` is undefined, which prevents `form_row` from rendering the label twice.
+- Checkbox, radio and switch render their label from the widget block, by calling `form_label(form, null, { widget: ... })`. The label blocks output nothing when `widget` is undefined, which prevents `form_row` from rendering the label twice. A checkbox or radio takes the validity of its parent only when that parent is an expanded choice: any other invalid parent may just have an invalid sibling.
 
 ## Tests
 

@@ -69,4 +69,35 @@ final class SwitchLayoutTest extends AbstractFlowbiteLayoutTestCase
             '
         );
     }
+
+    public function testSwitchWithAttrClass(): void
+    {
+        $form = $this->factory->createNamed('name', SwitchType::class, false, [
+            'attr' => [
+                'class' => 'my-class',
+            ],
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [], '/label/input[@class="sr-only peer my-class"]');
+    }
+
+    public function testSwitchDisabled(): void
+    {
+        $form = $this->factory->createNamed('name', SwitchType::class, false, ['disabled' => true]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/label
+                [@class="inline-flex items-center cursor-not-allowed"]
+                [
+                    ./input
+                        [@disabled="disabled"]
+                    /following-sibling::div
+                        [contains(@class, "bg-neutral-tertiary")]
+                        [not(contains(@class, "bg-neutral-quaternary"))]
+                    /following-sibling::span
+                        [@class="select-none ms-2 text-sm font-medium text-fg-disabled"]
+                ]
+            '
+        );
+    }
 }

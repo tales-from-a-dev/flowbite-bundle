@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
 use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
@@ -105,5 +106,64 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
                 [.="[trans]Name[/trans]"]
             '
         );
+    }
+
+    public function testRowWithHelpAndErrors(): void
+    {
+        $form = $this->factory->createNamed('name', TextType::class, null, [
+            'help' => 'Help text test!',
+        ]);
+        $form->submit('');
+        $form->addError(new FormError('[trans]Error 1[/trans]'));
+        $form->addError(new FormError('[trans]Error 2[/trans]'));
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html,
+            '/div
+                [
+                    ./input
+                        [@aria-invalid="true"]
+                        [@aria-describedby="name_error_0 name_error_1 name_help"]
+                    /following-sibling::p
+                        [@id="name_error_0"]
+                    /following-sibling::p
+                        [@id="name_error_1"]
+                    /following-sibling::p
+                        [@id="name_help"]
+                ]
+            '
+        );
+    }
+
+    public function testRowWithoutHelpAndErrors(): void
+    {
+        $form = $this->factory->createNamed('name', TextType::class);
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html, '/div/input[not(@aria-invalid)][not(@aria-describedby)]');
+    }
+
+    #[DataProvider('radiusProvider')]
+    public function testRadiusOverride(string $class): void
+    {
+        $form = $this->factory->createNamed('name', TextType::class, null, [
+            'attr' => [
+                'class' => $class,
+            ],
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [], \sprintf(
+            '/input[not(contains(@class, "rounded-base"))][contains(@class, "%s")]',
+            $class,
+        ));
+    }
+
+    public static function radiusProvider(): \Generator
+    {
+        yield ['rounded-0'];
+        yield ['rounded-xxs'];
+        yield ['rounded-2xl'];
     }
 }

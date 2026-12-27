@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormError;
 use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
@@ -177,7 +178,7 @@ final class ChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
                             [@type="radio"]
                             [@name="name"]
                             [@id="name_0"]
-                            [@class="size-4 text-neutral-primary bg-neutral-secondary-medium rounded-full border border-default appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
+                            [@class="size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
                             [@value="foo"]
                         /following-sibling::label
                             [@class="select-none ms-2 text-sm font-medium text-heading"]
@@ -190,7 +191,7 @@ final class ChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
                             [@type="radio"]
                             [@name="name"]
                             [@id="name_1"]
-                            [@class="size-4 text-neutral-primary bg-neutral-secondary-medium rounded-full border border-default appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
+                            [@class="size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
                             [@value="bar"]
                         /following-sibling::label
                             [@class="select-none ms-2 text-sm font-medium text-heading"]
@@ -224,7 +225,7 @@ final class ChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
                             [@type="radio"]
                             [@name="name"]
                             [@id="name_0"]
-                            [@class="size-4 text-neutral-primary bg-neutral-secondary-medium rounded-full border border-default appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
+                            [@class="size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
                             [@value="foo"]
                         /following-sibling::label
                             [@class="select-none ms-2 text-sm font-medium text-heading"]
@@ -237,7 +238,7 @@ final class ChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
                             [@type="radio"]
                             [@name="name"]
                             [@id="name_1"]
-                            [@class="size-4 text-neutral-primary bg-neutral-secondary-medium rounded-full border border-default appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
+                            [@class="size-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full border appearance-none checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle"]
                             [@value="bar"]
                         /following-sibling::label
                             [@class="select-none ms-2 text-sm font-medium text-heading"]
@@ -246,5 +247,30 @@ final class ChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
                 ]
             '
         );
+    }
+
+    #[DataProvider('expandedProvider')]
+    public function testChoiceExpandedError(bool $multiple): void
+    {
+        $form = $this->factory->createNamed('name', ChoiceType::class, null, [
+            'choices' => ['Foo' => 'foo', 'Bar' => 'bar'],
+            'multiple' => $multiple,
+            'expanded' => true,
+        ]);
+        $form->submit($multiple ? ['foo'] : 'foo');
+        $form->addError(new FormError('[trans]Error message[/trans]'));
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [count(./div/input[contains(@class, "border-danger-subtle")])=2]
+                [count(./div/label[contains(@class, "text-fg-danger-strong")])=2]
+            '
+        );
+    }
+
+    public static function expandedProvider(): \Generator
+    {
+        yield 'radio' => [false];
+        yield 'checkbox' => [true];
     }
 }
