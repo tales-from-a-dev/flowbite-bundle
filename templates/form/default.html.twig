@@ -316,13 +316,13 @@
 {# Rows #}
 
 {%- block form_row -%}
-    {%- set row_attr = row_attr|merge({'class': (row_attr.class|default('mb-3'))|trim|tailwind_merge}) -%}
+    {%- set row_attr = row_attr|merge({'class': ((compound ? 'min-w-0 ') ~ row_attr.class|default('mb-3'))|trim|tailwind_merge}) -%}
     {%- set aria_attr = {} -%}
     {%- set aria_describedby = attr['aria-describedby']|default(false) ? [attr['aria-describedby']] : [] -%}
     {%- for key, error in errors -%}
         {%- set aria_describedby = aria_describedby|merge([id ~ '_error_' ~ key]) -%}
     {%- endfor -%}
-    {%- if errors|length > 0 -%}
+    {%- if errors|length > 0 and not compound -%}
         {%- set aria_attr = aria_attr|merge({'aria-invalid': 'true'}) -%}
     {%- endif -%}
     {%- if help is not empty -%}
@@ -331,12 +331,21 @@
     {%- if aria_describedby is not empty -%}
         {%- set aria_attr = aria_attr|merge({'aria-describedby': aria_describedby|join(' ')}) -%}
     {%- endif -%}
-    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
-        {{- form_label(form) -}}
-        {{- form_widget(form, aria_attr is empty ? {} : { attr: aria_attr }) -}}
-        {{- form_errors(form) -}}
-        {{- form_help(form) -}}
-    </div>
+    {%- if compound -%}
+        <fieldset{% with {attr: aria_attr|merge(row_attr)} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form, null, { element: 'legend' }) -}}
+            {{- form_widget(form, { attr: { 'aria-describedby': false } }) -}}
+            {{- form_errors(form) -}}
+            {{- form_help(form) -}}
+        </fieldset>
+    {%- else -%}
+        <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form) -}}
+            {{- form_widget(form, aria_attr is empty ? {} : { attr: aria_attr }) -}}
+            {{- form_errors(form) -}}
+            {{- form_help(form) -}}
+        </div>
+    {%- endif -%}
 {%- endblock form_row -%}
 
 {# Misc #}
