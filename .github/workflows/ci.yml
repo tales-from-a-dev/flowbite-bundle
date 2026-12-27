@@ -80,3 +80,39 @@ jobs:
 
       - name: 'Run PHPUnit'
         run: composer test -- --no-coverage
+
+  browser-tests:
+    name: browser tests
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 'Set up PHP'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+          cache-dependency-path: tests/Browser/package-lock.json
+
+      - name: 'Install Composer dependencies'
+        uses: ramsey/composer-install@v4
+
+      - name: 'Install npm dependencies'
+        working-directory: tests/Browser
+        run: npm ci
+
+      - name: 'Install Chromium'
+        working-directory: tests/Browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: 'Run browser tests'
+        working-directory: tests/Browser
+        run: npm test
