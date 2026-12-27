@@ -155,16 +155,8 @@
 {%- block checkbox_radio_label -%}
     {#- Do not display the label if widget is not defined in order to prevent double label rendering -#}
     {%- if widget is defined -%}
-        {%- if checked -%}
-            {%- if form.parent is rootform -%}
-                {%- if form.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- else -%}
-                {%- if form.parent.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- endif -%}
+        {%- if checked and form.parent.vars.expanded|default(false) and not form.parent.vars.valid -%}
+            {%- set valid = false -%}
         {%- endif -%}
         {%- set label_attr_class = (valid ? block('class_input_radio_label') : block('class_input_radio_label_error')) ~ ' ' ~ label_attr.class|default('') -%}
         {%- set label_attr = label_attr|merge({'class': label_attr_class|trim|tailwind_merge}) -%}
@@ -193,17 +185,6 @@
 {% block switch_label -%}
     {#- Do not display the label if widget is not defined in order to prevent double label rendering -#}
     {%- if widget is defined -%}
-        {%- if checked -%}
-            {%- if form.parent is rootform -%}
-                {%- if form.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- else -%}
-                {%- if form.parent.vars.valid == false -%}
-                    {%- set valid = false -%}
-                {%- endif -%}
-            {%- endif -%}
-        {%- endif -%}
         {%- set label_attr_class = (valid ? block('class_input_switch_label') : block('class_input_switch_label_error')) ~ ' ' ~ label_attr.class|default('') -%}
         {%- set label_container_attr_class = block('class_input_switch_label_container') ~ ' ' ~ label_container_attr.class|default('') -%}
         {%- set label_attr = label_attr|merge({'class': label_attr_class|trim|tailwind_merge})  -%}
