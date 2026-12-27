@@ -17,20 +17,23 @@ composer require tales-from-a-dev/flowbite-bundle
 
 ## Register and configure the bundle
 
-If you are using Symfony Flex, the following steps should be done automatically. Otherwise, follow the instructions.
+With Symfony Flex, the recipe of the bundle may have already done some of these steps. Check each of them, because it cannot configure Tailwind CSS and Twig in recent projects.
 
-### Register the bundle
+### Register the bundles
 
-Inside `config/bundles.php`, add the following line:
+Symfony Flex does this automatically if you accept the contrib recipes of `tales-from-a-dev/flowbite-bundle` and `tales-from-a-dev/twig-tailwind-extra`. If you refuse them, install with `--no-interaction` or do not use Flex, add the missing lines to `config/bundles.php`:
 
 ```php
 // config/bundles.php
     
 return [
     // ...
+    TalesFromADev\Twig\Extra\Tailwind\Bridge\Symfony\Bundle\TalesFromADevTwigExtraTailwindBundle::class => ['all' => true],
     TalesFromADev\FlowbiteBundle\TalesFromADevFlowbiteBundle::class => ['all' => true],
 ];
 ```
+
+The `Unknown "tailwind_merge" filter` error means that `TalesFromADevTwigExtraTailwindBundle` is not registered.
 
 ### Configuring Tailwind CSS
 
