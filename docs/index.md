@@ -17,11 +17,11 @@ composer require tales-from-a-dev/flowbite-bundle
 
 ## Register and configure the bundle
 
-With Symfony Flex, the recipe of the bundle may have already done some of these steps. Check each of them, because it cannot configure Tailwind CSS and Twig in recent projects.
+Symfony Flex asks whether to execute the contrib recipes of this bundle and of `tales-from-a-dev/twig-tailwind-extra`. If you accept them, it does the next three steps for you and you only have to [compile your assets](#compiling-assets). If you refuse them, install with `--no-interaction` or do not use Flex, follow all the steps.
 
 ### Register the bundles
 
-Symfony Flex does this automatically if you accept the contrib recipes of `tales-from-a-dev/flowbite-bundle` and `tales-from-a-dev/twig-tailwind-extra`. If you refuse them, install with `--no-interaction` or do not use Flex, add the missing lines to `config/bundles.php`:
+Add the following lines to `config/bundles.php`:
 
 ```php
 // config/bundles.php
@@ -44,6 +44,8 @@ Update your Tailwind configuration to include the `templates` folder of the bund
 
 @source "../../vendor/tales-from-a-dev/flowbite-bundle/templates/**/*.html.twig";
 ```
+
+If your project has no `assets/styles/app.css` file, Symfony Flex displays this line instead of adding it. Copy it to your own CSS file and adapt the path.
 
 #### Legacy Tailwind CSS configuration
 
