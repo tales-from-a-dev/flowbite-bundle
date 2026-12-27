@@ -10,7 +10,7 @@ use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
 
 final class UrlLayoutTest extends AbstractFlowbiteLayoutTestCase
 {
-    public function testInputWithDefaultProtocol()
+    public function testInputWithDefaultProtocol(): void
     {
         $url = 'http://www.example.com?foo1=bar1&foo2=bar2';
 
@@ -28,7 +28,7 @@ final class UrlLayoutTest extends AbstractFlowbiteLayoutTestCase
         );
     }
 
-    public function testInputWithoutDefaultProtocol()
+    public function testInputWithoutDefaultProtocol(): void
     {
         $url = 'http://www.example.com?foo1=bar1&foo2=bar2';
 

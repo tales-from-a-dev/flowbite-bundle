@@ -13,7 +13,7 @@ use TalesFromADev\FlowbiteBundle\Tests\Fixtures\StubTranslator;
 use TalesFromADev\Twig\Extra\Tailwind\TailwindExtension;
 use TalesFromADev\Twig\Extra\Tailwind\TailwindRuntime;
 use Twig\Environment;
-use Twig\RuntimeLoader\RuntimeLoaderInterface;
+use Twig\RuntimeLoader\FactoryRuntimeLoader;
 
 abstract class AbstractFlowbiteLayoutTestCase extends FormLayoutTestCase
 {
@@ -21,10 +21,9 @@ abstract class AbstractFlowbiteLayoutTestCase extends FormLayoutTestCase
     {
         parent::registerTwigRuntimeLoader($environment, $renderer);
 
-        $tailwindLoader = $this->createMock(RuntimeLoaderInterface::class);
-        $tailwindLoader->expects($this->any())->method('load')->willReturn(new TailwindRuntime());
-
-        $environment->addRuntimeLoader($tailwindLoader);
+        $environment->addRuntimeLoader(new FactoryRuntimeLoader([
+            TailwindRuntime::class => static fn (): TailwindRuntime => new TailwindRuntime(),
+        ]));
     }
 
     protected function assertWidgetMatchesXpath(FormView $view, array $vars, string $xpath): void
