@@ -53,6 +53,53 @@
     {{- form_label(form, null, { widget: block('checkbox_widget', 'form_div_layout.html.twig') }) -}}
 {%- endblock switch_widget -%}
 
+{%- block card_choice_widget -%}
+    {%- if layout == 'list' -%}
+        {%- set attr_class = block('class_card_choice_list') -%}
+    {%- elseif layout == 'horizontal_list' -%}
+        {%- set attr_class = block('class_card_choice_horizontal_list') -%}
+    {%- else -%}
+        {%- set attr_class = block('class_card_choice_cards') -%}
+    {%- endif -%}
+    {%- if not valid and layout != 'cards' -%}
+        {%- set attr_class = attr_class ~ ' ' ~ block('class_card_choice_error') -%}
+    {%- endif -%}
+    {%- set attr = attr|merge({'class': (attr_class ~ ' ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            {{- form_widget(child, { valid: valid, layout: layout }) -}}
+        {%- endfor -%}
+    </div>
+{%- endblock card_choice_widget -%}
+
+{%- block card_choice_entry_widget -%}
+    {%- set multiple = form.parent.vars.multiple -%}
+    {%- set cards = layout|default(form.parent.vars.layout) == 'cards' -%}
+    {%- set valid = valid and form.parent.vars.valid -%}
+    {%- set disabled = disabled or attr.disabled|default(false) -%}
+    {%- set attr = attr|filter((value, name) => name != 'disabled') -%}
+    {%- set entry_class = (cards ? block('class_card_choice_cards_entry') : block('class_card_choice_list_entry')) ~ ' ' ~ (cards and not valid ? block('class_card_choice_error')) ~ ' ' ~ (disabled ? block('class_card_choice_entry_disabled')) -%}
+    {%- set label_class = block('class_card_choice_label') ~ ' ' ~ (valid ? (disabled ? block('class_card_choice_text_disabled')) : block('class_card_choice_text_error')) -%}
+    {%- set description_class = block('class_card_choice_description') ~ ' ' ~ (valid ? (disabled ? block('class_card_choice_text_disabled')) : block('class_card_choice_text_error')) -%}
+    {%- set attr_class = (multiple ? block('class_input_checkbox') : block('class_input_radio')) ~ ' ' ~ block('class_card_choice_input') ~ ' ' ~ attr.class|default('') -%}
+    {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
+    <label for="{{ id }}" class="{{ entry_class|trim|tailwind_merge }}">
+        <input type="{{ multiple ? 'checkbox' : 'radio' }}" {{ block('widget_attributes') }} value="{{ value }}"{% if checked %} checked="checked"{% endif %} />
+        <span>
+            {%- if label is not same as(false) -%}
+                <span class="{{ label_class|trim|tailwind_merge }}">
+                    {{- block('form_label_content') -}}
+                </span>
+            {%- endif -%}
+            {%- if description is not empty -%}
+                <span class="{{ description_class|trim|tailwind_merge }}">
+                    {{- translation_domain is same as(false) ? description : description|trans({}, translation_domain) -}}
+                </span>
+            {%- endif -%}
+        </span>
+    </label>
+{%- endblock card_choice_entry_widget -%}
+
 {% block money_widget -%}
     {%- set prepend = not (money_pattern starts with '{{') -%}
     {%- set append = not (money_pattern ends with '}}') -%}
@@ -363,6 +410,38 @@
     relative w-9 h-5 bg-neutral-quaternary rounded-full peer peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-soft peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-buffer after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:size-4 after:transition-all rtl:peer-checked:after:-translate-x-full
 {%- endblock class_input_switch %}
 
+{% block class_card_choice_cards -%}
+    grid gap-4
+{%- endblock class_card_choice_cards %}
+
+{% block class_card_choice_list -%}
+    bg-neutral-primary-soft border border-default rounded-base divide-y divide-default
+{%- endblock class_card_choice_list %}
+
+{% block class_card_choice_horizontal_list -%}
+    {{ block('class_card_choice_list') }} sm:flex sm:divide-y-0 sm:divide-x
+{%- endblock class_card_choice_horizontal_list %}
+
+{% block class_card_choice_cards_entry -%}
+    flex gap-2.5 p-4 bg-neutral-primary-soft border border-default rounded-base shadow-xs cursor-pointer
+{%- endblock class_card_choice_cards_entry %}
+
+{% block class_card_choice_list_entry -%}
+    flex gap-2 w-full p-3 cursor-pointer
+{%- endblock class_card_choice_list_entry %}
+
+{% block class_card_choice_input -%}
+    shrink-0 mt-0.5
+{%- endblock class_card_choice_input %}
+
+{% block class_card_choice_label -%}
+    block select-none text-sm font-medium text-heading
+{%- endblock class_card_choice_label %}
+
+{% block class_card_choice_description -%}
+    block select-none text-sm text-body
+{%- endblock class_card_choice_description %}
+
 {% block class_select -%}
     {{ block('class_input_text') }}
 {%- endblock class_select %}
@@ -431,6 +510,14 @@
     bg-danger-soft border-danger-subtle text-fg-danger-strong focus:ring-danger focus:border-danger placeholder:text-fg-danger-strong
 {%- endblock class_input_error %}
 
+{% block class_card_choice_error -%}
+    border-danger-subtle
+{%- endblock class_card_choice_error %}
+
+{% block class_card_choice_text_error -%}
+    text-fg-danger-strong
+{%- endblock class_card_choice_text_error %}
+
 {% block class_text_error -%}
     mt-2.5 text-sm text-fg-danger-strong
 {%- endblock class_text_error %}
@@ -458,3 +545,11 @@
 {% block class_button_disabled -%}
     text-fg-disabled bg-disabled border-default-medium cursor-not-allowed hover:text-fg-disabled hover:bg-disabled
 {%- endblock class_button_disabled %}
+
+{% block class_card_choice_entry_disabled -%}
+    cursor-not-allowed
+{%- endblock class_card_choice_entry_disabled %}
+
+{% block class_card_choice_text_disabled -%}
+    text-fg-disabled
+{%- endblock class_card_choice_text_disabled %}

@@ -76,6 +76,15 @@ Here is a list of all available class blocks:
 * Button / Submit
   * class_button
   * class_submit
+* Card choice
+  * class_card_choice_cards
+  * class_card_choice_list
+  * class_card_choice_horizontal_list
+  * class_card_choice_cards_entry
+  * class_card_choice_list_entry
+  * class_card_choice_input
+  * class_card_choice_label
+  * class_card_choice_description
 * Various
   * class_input_group
   * class_addon
@@ -91,6 +100,8 @@ Here is a list of all available class blocks:
   * class_input_radio_label_error
   * class_input_switch_label_error
   * class_input_error
+  * class_card_choice_error
+  * class_card_choice_text_error
   * class_text_error
 * Disabled
   * class_input_disabled
@@ -99,3 +110,5 @@ Here is a list of all available class blocks:
   * class_input_switch_label_disabled
   * class_input_switch_label_container_disabled
   * class_button_disabled
+  * class_card_choice_entry_disabled
+  * class_card_choice_text_disabled

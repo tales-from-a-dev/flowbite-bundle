@@ -31,7 +31,7 @@ for (const name of ['text', 'textarea', 'select', 'checkbox', 'radio', 'file', '
     });
 }
 
-for (const name of ['text', 'textarea', 'select', 'checkbox', 'radio', 'file', 'color', 'money', 'percent', 'date', 'time', 'datetime', 'interval', 'week']) {
+for (const name of ['text', 'textarea', 'select', 'checkbox', 'radio', 'file', 'color', 'money', 'percent', 'date', 'time', 'datetime', 'interval', 'week', 'cards', 'list', 'horizontal-list']) {
     test(`${name} shows its error state on every control`, async ({ page }) => {
         const normal = await style(field(page, name).first(), 'backgroundColor');
 
@@ -54,7 +54,7 @@ for (const name of ['select', 'file', 'color', 'money', 'percent', 'date', 'time
     });
 }
 
-for (const [name, count] of Object.entries({ date: 3, 'date-with-class': 3, time: 3, 'time-with-class': 2, 'datetime-with-flex': 5, interval: 3, week: 2 })) {
+for (const [name, count] of Object.entries({ date: 3, 'date-with-class': 3, time: 3, 'time-with-class': 2, 'datetime-with-flex': 5, interval: 3, week: 2, 'horizontal-list': 2 })) {
     test(`${name} is displayed on one row`, async ({ page }) => {
         const controls = await boxes(field(page, name));
 
@@ -62,6 +62,28 @@ for (const [name, count] of Object.entries({ date: 3, 'date-with-class': 3, time
         expect(new Set(controls.map(({ top }) => top)).size).toBe(1);
     });
 }
+
+for (const [name, selector] of Object.entries({ cards: 'div > label', list: '#form_list', 'horizontal-list': '#form_horizontal-list' })) {
+    test(`${name} has a visible border, red on error`, async ({ page }) => {
+        const card = field(page, name, selector).last();
+        const border = await style(card, 'borderTopColor');
+
+        const error = field(page, `${name}-error`, selector.replace(name, `${name}-error`)).last();
+
+        await expect(card).toHaveCSS('border-top-width', '1px');
+        await expect(card).not.toHaveCSS('background-color', border);
+        await expect(error).not.toHaveCSS('border-top-color', border);
+    });
+}
+
+test('list separates its choices', async ({ page }) => {
+    const [first, second] = await boxes(field(page, 'list', '#form_list > label'));
+
+    const separator = field(page, 'list', '#form_list > label').first();
+
+    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
+    await expect(separator).toHaveCSS('border-bottom-width', '1px');
+});
 
 test('datetime separates its date and time rows', async ({ page }) => {
     const [date, time] = await boxes(page.locator('#form_datetime > div'));

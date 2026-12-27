@@ -21,6 +21,7 @@ use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
+use TalesFromADev\FlowbiteBundle\Form\Type\CardChoiceType;
 use TalesFromADev\FlowbiteBundle\Form\Type\SwitchType;
 use TalesFromADev\FlowbiteBundle\Tests\Fixtures\FormRendererFactory;
 
@@ -35,6 +36,9 @@ $fields = [
     'checkbox' => [CheckboxType::class],
     'radio' => [RadioType::class],
     'switch' => [SwitchType::class],
+    'cards' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'choice_description' => ['One' => 'Description']]],
+    'list' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'layout' => 'list']],
+    'horizontal-list' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'layout' => 'horizontal_list']],
     'file' => [FileType::class],
     'color' => [ColorType::class],
     'range' => [RangeType::class],
