@@ -318,7 +318,7 @@
 {%- block form_row -%}
     {%- set row_attr = row_attr|merge({'class': (row_attr.class|default('mb-3'))|trim|tailwind_merge}) -%}
     {%- set aria_attr = {} -%}
-    {%- set aria_describedby = [] -%}
+    {%- set aria_describedby = attr['aria-describedby']|default(false) ? [attr['aria-describedby']] : [] -%}
     {%- for key, error in errors -%}
         {%- set aria_describedby = aria_describedby|merge([id ~ '_error_' ~ key]) -%}
     {%- endfor -%}
