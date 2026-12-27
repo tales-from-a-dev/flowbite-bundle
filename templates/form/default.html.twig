@@ -35,16 +35,20 @@
 
 {%- block checkbox_widget -%}
     {%- set valid = valid and not (form.parent.vars.expanded|default(false) and not form.parent.vars.valid) -%}
+    {%- set disabled = disabled or attr.disabled|default(false) -%}
+    {%- set attr = attr|filter((value, name) => name != 'disabled') -%}
     {%- set attr_class = block('class_input_checkbox') ~ ' ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
-    {{- form_label(form, null, { widget: parent(), valid: valid }) -}}
+    {{- form_label(form, null, { widget: parent(), valid: valid, disabled: disabled }) -}}
 {%- endblock checkbox_widget -%}
 
 {%- block radio_widget -%}
     {%- set valid = valid and not (form.parent.vars.expanded|default(false) and not form.parent.vars.valid) -%}
+    {%- set disabled = disabled or attr.disabled|default(false) -%}
+    {%- set attr = attr|filter((value, name) => name != 'disabled') -%}
     {%- set attr_class = block('class_input_radio') ~ ' ' ~ attr.class|default('') -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
-    {{- form_label(form, null, { widget: parent(), valid: valid }) -}}
+    {{- form_label(form, null, { widget: parent(), valid: valid, disabled: disabled }) -}}
 {%- endblock radio_widget -%}
 
 {%- block switch_widget -%}
