@@ -37,6 +37,7 @@ abstract class AbstractFlowbiteLayoutTestCase extends FormLayoutTestCase
         return [
             __DIR__.'/../vendor/symfony/twig-bridge/Resources/views/Form',
             __DIR__.'/../templates/form',
+            __DIR__.'/Fixtures/templates',
         ];
     }
 
