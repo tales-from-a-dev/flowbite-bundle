@@ -69,6 +69,30 @@ final class ChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
         );
     }
 
+    #[DataProvider('provideMultiple')]
+    public function testExpandedChoiceDisabledWithChoiceAttr(bool $multiple): void
+    {
+        $form = $this->factory->createNamed('name', ChoiceType::class, null, [
+            'choices' => ['Foo' => 'foo', 'Bar' => 'bar'],
+            'multiple' => $multiple,
+            'expanded' => true,
+            'choice_attr' => ['Foo' => ['disabled' => true]],
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [./div[1][./input[@disabled="disabled"][contains(@class, "disabled:cursor-not-allowed")]][./label[@class="select-none ms-2 text-sm font-medium text-fg-disabled"]]]
+                [./div[2][./input[not(@disabled)]][./label[@class="select-none ms-2 text-sm font-medium text-heading"]]]
+            '
+        );
+    }
+
+    public static function provideMultiple(): iterable
+    {
+        yield 'radio' => [false];
+        yield 'checkbox' => [true];
+    }
+
     public function testChoiceCheckbox(): void
     {
         $form = $this->factory->createNamed('name', ChoiceType::class, ['foo'], [
