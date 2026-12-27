@@ -131,7 +131,7 @@
     {%- if widget == 'single_text' -%}
         {{- block('form_widget_simple') -}}
     {%- else -%}
-        {%- set attr = attr|merge({'class': ('flex flex-col gap-2.5 ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
+        {%- set attr = attr|merge({'class': ('grid gap-2.5 ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
             {{- form_errors(form.date) -}}
             {{- form_errors(form.time) -}}

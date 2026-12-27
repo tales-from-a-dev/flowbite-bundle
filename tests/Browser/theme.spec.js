@@ -54,7 +54,7 @@ for (const name of ['select', 'file', 'color', 'money', 'percent', 'date', 'time
     });
 }
 
-for (const [name, count] of Object.entries({ date: 3, 'date-with-class': 3, time: 3, 'time-with-class': 2, interval: 3, week: 2 })) {
+for (const [name, count] of Object.entries({ date: 3, 'date-with-class': 3, time: 3, 'time-with-class': 2, 'datetime-with-flex': 5, interval: 3, week: 2 })) {
     test(`${name} is displayed on one row`, async ({ page }) => {
         const controls = await boxes(field(page, name));
 
