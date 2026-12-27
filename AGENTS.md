@@ -34,6 +34,7 @@ Mechanics to know before editing the theme:
 
 - Classes are combined as `(block('class_x') ~ ' ' ~ attr.class|default(''))|trim|tailwind_merge`. The filter comes from `tales-from-a-dev/twig-tailwind-extra` and resolves conflicts in favour of the last class, so order matters: user-supplied classes go after the defaults.
 - Error and disabled classes are not added by each widget but in `widget_attributes`, on top of the already merged classes. It also adds `aria-invalid="true"` to invalid controls. The switch renders its input with the parent block, so `switch_widget` adds the attribute itself. Buttons and the labels and track of checkboxes, radios and switches add their own `class_*_disabled` block. Compound widgets pass their `valid` variable down to their children.
+- The controls of split dates, times and weeks have no visible label: `label_as_attr` makes `widget_attributes` print it as `aria-label`.
 - `money_widget` and `percent_widget` pass a pre-computed `attr_class` to `form_widget_simple`, which otherwise falls back to `class_input_text`.
 - Checkbox, radio and switch render their label from the widget block, by calling `form_label(form, null, { widget: ... })`. The label blocks output nothing when `widget` is undefined, which prevents `form_row` from rendering the label twice. A checkbox or radio takes the validity of its parent only when that parent is an expanded choice: any other invalid parent may just have an invalid sibling.
 

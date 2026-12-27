@@ -146,9 +146,9 @@
         {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
             {{- date_pattern|replace({
-                '{{ year }}':  form_widget(form.year, { valid: valid, attr: { 'class': block('class_input_group') }}),
-                '{{ month }}': form_widget(form.month, { valid: valid, attr: { 'class': block('class_input_group') }}),
-                '{{ day }}':   form_widget(form.day, { valid: valid, attr: { 'class': block('class_input_group') }}),
+                '{{ year }}':  form_widget(form.year, { valid: valid, label_as_attr: true, attr: { 'class': block('class_input_group') }}),
+                '{{ month }}': form_widget(form.month, { valid: valid, label_as_attr: true, attr: { 'class': block('class_input_group') }}),
+                '{{ day }}':   form_widget(form.day, { valid: valid, label_as_attr: true, attr: { 'class': block('class_input_group') }}),
             })|raw -}}
         </div>
     {%- endif -%}
@@ -160,14 +160,14 @@
     {%- else -%}
         {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
-            {{- form_widget(form.hour, { valid: valid, attr: { 'class': with_minutes or with_seconds ? block('class_widget_addon_append') : '' }}) -}}
+            {{- form_widget(form.hour, { valid: valid, label_as_attr: true, attr: { 'class': with_minutes or with_seconds ? block('class_widget_addon_append') : '' }}) -}}
             {%- if with_minutes -%}
                 <span class="{{ block('class_time_separator') }}">:</span>
-                {{- form_widget(form.minute, { valid: valid, attr: { 'class': with_seconds ? 'rounded-none' : block('class_widget_addon_prepend') }}) -}}
+                {{- form_widget(form.minute, { valid: valid, label_as_attr: true, attr: { 'class': with_seconds ? 'rounded-none' : block('class_widget_addon_prepend') }}) -}}
             {%- endif -%}
             {%- if with_seconds -%}
                 <span class="{{ block('class_time_separator') }}">:</span>
-                {{- form_widget(form.second, { valid: valid, attr: { 'class': block('class_widget_addon_prepend') }}) -}}
+                {{- form_widget(form.second, { valid: valid, label_as_attr: true, attr: { 'class': block('class_widget_addon_prepend') }}) -}}
             {%- endif -%}
         </div>
     {%- endif -%}
@@ -215,9 +215,9 @@
     {%- else -%}
         {%- set attr = attr|merge({'class': ('flex ' ~ attr.class|default(''))|trim|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
-            {{- form_widget(form.year, { valid: valid, attr: { 'class': block('class_widget_addon_append') } }) -}}
+            {{- form_widget(form.year, { valid: valid, label_as_attr: true, attr: { 'class': block('class_widget_addon_append') } }) -}}
             <span class="{{ block('class_week_separator') }}">-</span>
-            {{- form_widget(form.week, { valid: valid, attr: { 'class': block('class_widget_addon_prepend') } }) -}}
+            {{- form_widget(form.week, { valid: valid, label_as_attr: true, attr: { 'class': block('class_widget_addon_prepend') } }) -}}
         </div>
     {%- endif -%}
 {%- endblock week_widget -%}
@@ -362,6 +362,10 @@
     {%- if disabled %}
         {%- set attr_class = attr_class ~ ' ' ~ block('class_input_disabled') -%}
     {% endif -%}
+    {%- if label_as_attr|default(false) -%}
+        {%- set aria_label -%}{{- block('form_label_content') -}}{%- endset -%}
+        {%- set attr = {'aria-label': aria_label}|merge(attr) -%}
+    {%- endif -%}
     {%- set attr = attr|merge({'class': attr_class|trim|tailwind_merge}) -%}
     {{ parent() }}
 {%- endblock widget_attributes -%}

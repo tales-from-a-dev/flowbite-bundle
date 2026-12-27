@@ -7,10 +7,13 @@ namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TimeType;
+use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
 use TalesFromADev\FlowbiteBundle\Form\Type\CardChoiceType;
 use TalesFromADev\FlowbiteBundle\Form\Type\SwitchType;
@@ -159,6 +162,43 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
         $html = $this->renderRow($form->createView());
 
         $this->assertMatchesXpath($html, '/div/input[not(@aria-invalid)][not(@aria-describedby)]');
+    }
+
+    /**
+     * @param class-string $type
+     * @param list<string> $labels
+     */
+    #[DataProvider('controlLabelsProvider')]
+    public function testControlsHaveAnAccessibleName(string $type, string $widget, array $labels): void
+    {
+        $form = $this->factory->createNamed('name', $type, null, ['widget' => $widget]);
+
+        $html = $this->renderWidget($form->createView());
+
+        foreach ($labels as $label) {
+            $this->assertMatchesXpath($html, \sprintf('//*[self::select or self::input][@aria-label="[trans]%s[/trans]"]', $label));
+        }
+        $this->assertSame(\count($labels), substr_count($html, 'aria-label='));
+    }
+
+    public static function controlLabelsProvider(): \Generator
+    {
+        foreach (['choice', 'text'] as $widget) {
+            yield 'date '.$widget => [DateType::class, $widget, ['Year', 'Month', 'Day']];
+            yield 'time '.$widget => [TimeType::class, $widget, ['Hour', 'Minute']];
+            yield 'week '.$widget => [WeekType::class, $widget, ['Year', 'Week']];
+        }
+        yield 'datetime' => [DateTimeType::class, 'choice', ['Year', 'Month', 'Day', 'Hour', 'Minute']];
+    }
+
+    public function testAccessibleNameIsEscapedOnce(): void
+    {
+        $view = $this->factory->createNamed('name', DateType::class, null, ['widget' => 'choice'])->createView();
+        $view['month']->vars['label'] = 'Month & "more"';
+
+        $html = $this->renderWidget($view);
+
+        $this->assertStringContainsString('aria-label="[trans]Month &amp; &quot;more&quot;[/trans]"', $html);
     }
 
     #[DataProvider('radiusProvider')]

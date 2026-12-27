@@ -154,6 +154,17 @@ for (const [className, property] of Object.entries({
     });
 }
 
+for (const [name, labels] of Object.entries({ date: ['Month', 'Day', 'Year'], time: ['Hour', 'Minute', 'Second'], week: ['Year', 'Week'] })) {
+    test(`every control of ${name} has an accessible name`, async ({ page }) => {
+        const names = field(page, name);
+
+        await expect(names).toHaveCount(labels.length);
+        for (const [index, label] of labels.entries()) {
+            await expect(names.nth(index)).toHaveAccessibleName(label);
+        }
+    });
+}
+
 test('every class of the theme exists in the stylesheet', async ({ page }) => {
     const stylesheet = readFileSync(stylesheetPath, 'utf8');
     const markers = ['peer', 'required'];
