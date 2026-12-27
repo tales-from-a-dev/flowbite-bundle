@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
+use TalesFromADev\FlowbiteBundle\Form\Type\SwitchType;
 use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
 
 final class CheckboxLayoutTest extends AbstractFlowbiteLayoutTestCase
@@ -46,6 +49,42 @@ final class CheckboxLayoutTest extends AbstractFlowbiteLayoutTestCase
                         [@class="ml-2 text-sm font-medium text-red-600 dark:text-red-500"]
                         [.="[trans]Name[/trans]"]
                 ]
+            '
+        );
+    }
+
+    public function testValidCheckboxInInvalidEmbeddedForm(): void
+    {
+        $form = $this->factory->createNamedBuilder('name')
+            ->add(
+                $this->factory->createNamedBuilder('child')
+                    ->add('text', TextType::class)
+                    ->add('checkbox', CheckboxType::class)
+                    ->add('switch', SwitchType::class)
+            )
+            ->getForm();
+        $form->submit(['child' => ['text' => '', 'checkbox' => '1', 'switch' => '1']]);
+        $form->get('child')->get('text')->addError(new FormError('[trans]Error message[/trans]'));
+
+        $view = $form->createView()['child'];
+
+        $this->assertFalse($view->vars['valid']);
+        $this->assertWidgetMatchesXpath($view['checkbox'], [], '/div[not(.//*[contains(@class, "red")])]');
+        $this->assertWidgetMatchesXpath($view['switch'], [], '/label[not(.//*[contains(@class, "red")])]');
+    }
+
+    public function testCheckedOptionOfInvalidChoice(): void
+    {
+        $form = $this->factory->createNamedBuilder('name')
+            ->add('choice', ChoiceType::class, ['choices' => ['Foo' => 'foo', 'Bar' => 'bar'], 'expanded' => true])
+            ->getForm();
+        $form->submit(['choice' => 'foo']);
+        $form->get('choice')->addError(new FormError('[trans]Error message[/trans]'));
+
+        $this->assertWidgetMatchesXpath($form->createView()['choice'], [],
+            '/div
+                [./div[1]/label[@class="ml-2 text-sm font-medium text-red-600 dark:text-red-500"]]
+                [./div[2]/label[not(contains(@class, "red"))]]
             '
         );
     }
