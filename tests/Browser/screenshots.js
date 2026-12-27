@@ -9,7 +9,7 @@ const screenshots = [
 ];
 
 const browser = await firefox.launch();
-const page = await browser.newPage({ viewport: { width: 638, height: 900 }, locale: 'en-US' });
+const page = await browser.newPage({ viewport: { width: 640, height: 900 }, locale: 'en-US' });
 
 for (const { file, page: name, colorScheme } of screenshots) {
     await page.goto(new URL(`./build/${name}`, import.meta.url).href);

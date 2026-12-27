@@ -40,6 +40,7 @@ use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use TalesFromADev\FlowbiteBundle\Form\Type\CardChoiceType;
 use TalesFromADev\FlowbiteBundle\Form\Type\SwitchType;
 
 final class DemoType extends AbstractType
@@ -163,6 +164,39 @@ final class DemoType extends AbstractType
                 'expanded' => true,
                 'multiple' => true,
                 'help' => 'Choice inline help',
+            ])
+            ->add('card_choice', CardChoiceType::class, [
+                'choices' => [
+                    'Foo' => 'foo',
+                    'Bar' => 'bar',
+                ],
+                'choice_description' => [
+                    'Foo' => 'Foo description',
+                    'Bar' => 'Bar description',
+                ],
+                'attr' => [
+                    'class' => 'sm:grid-cols-2',
+                ],
+                'help' => 'Card choice help',
+            ])
+            ->add('card_choice_list', CardChoiceType::class, [
+                'choices' => [
+                    'Foo' => 'foo',
+                    'Bar' => 'bar',
+                    'Baz' => 'baz',
+                ],
+                'multiple' => true,
+                'layout' => 'list',
+                'help' => 'Card choice list help',
+            ])
+            ->add('card_choice_horizontal_list', CardChoiceType::class, [
+                'choices' => [
+                    'Foo' => 'foo',
+                    'Bar' => 'bar',
+                    'Baz' => 'baz',
+                ],
+                'layout' => 'horizontal_list',
+                'help' => 'Card choice horizontal list help',
             ])
             ->add('country_with_flag', CountryType::class, [
                 'help' => 'Country help',

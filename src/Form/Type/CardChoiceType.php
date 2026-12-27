@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TalesFromADev\FlowbiteBundle\Form\Type;
+
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\ChoiceList\ChoiceListInterface;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+final class CardChoiceType extends AbstractType
+{
+    public function buildView(FormView $view, FormInterface $form, array $options): void
+    {
+        $view->vars = array_replace($view->vars, [
+            'layout' => $options['layout'],
+        ]);
+    }
+
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+        /** @var ChoiceListInterface $choiceList */
+        $choiceList = $form->getConfig()->getAttribute('choice_list');
+        $choices = $choiceList->getChoices();
+        $keys = $choiceList->getOriginalKeys();
+        $description = $options['choice_description'];
+
+        foreach ($view as $entryView) {
+            $value = $entryView->vars['value'];
+            $entryDescription = null;
+
+            // The placeholder is an entry without a matching choice
+            if (\array_key_exists($value, $choices)) {
+                $entryDescription = \is_callable($description)
+                    ? $description($choices[$value], $keys[$value], $value)
+                    : $description[$keys[$value]] ?? null;
+            }
+
+            $entryView->vars['description'] = $entryDescription;
+            array_splice($entryView->vars['block_prefixes'], -1, 0, 'card_choice_entry');
+            $entryView->vars['cache_key'] .= '_card_choice_entry';
+        }
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'expanded' => true,
+            'layout' => 'cards',
+            'choice_description' => null,
+        ]);
+
+        $resolver->setAllowedValues('expanded', true);
+        $resolver->setAllowedValues('layout', ['cards', 'list', 'horizontal_list']);
+        $resolver->setAllowedTypes('choice_description', ['null', 'array', 'callable']);
+    }
+
+    public function getParent(): ?string
+    {
+        return ChoiceType::class;
+    }
+
+    public function getBlockPrefix(): string
+    {
+        return 'card_choice';
+    }
+}

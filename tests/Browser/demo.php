@@ -15,7 +15,7 @@ $errors = [
         'date_time_html5', 'time_text', 'time_single_text', 'time_html5', 'birthday_text', 'birthday_single_text', 'file',
     ],
     'This value should be equal to "#ffffff".' => ['color'],
-    'This value should be equal to "baz".' => ['choice', 'enum_checkbox'],
+    'This value should be equal to "baz".' => ['choice', 'enum_checkbox', 'card_choice', 'card_choice_list', 'card_choice_horizontal_list'],
     'This value should be equal to "FR".' => ['country_with_flag'],
     'This value should be equal to "fr".' => ['language', 'locale'],
     'This value should be equal to "EUR".' => ['currency'],

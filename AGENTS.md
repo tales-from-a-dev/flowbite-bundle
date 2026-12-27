@@ -21,7 +21,7 @@ CI runs `composer cs` on PHP 8.1, and `composer test -- --no-coverage` on PHP 8.
 
 ## Architecture
 
-Nearly everything lives in `templates/form/default.html.twig`. The bundle class only prepends the `tailwind_merge` configuration that registers Flowbite's radius names (it has no service or configuration of its own), and `SwitchType` is the only custom form type: a `CheckboxType` child whose `switch` block prefix maps to the `switch_widget` / `switch_label` blocks.
+Nearly everything lives in `templates/form/default.html.twig`. The bundle class only prepends the `tailwind_merge` configuration that registers Flowbite's radius names (it has no service or configuration of its own), and there are two custom form types. `SwitchType` is a `CheckboxType` child whose `switch` block prefix maps to the `switch_widget` / `switch_label` blocks. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders both the input and its label.
 
 The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its blocks. Two kinds of blocks coexist:
 
