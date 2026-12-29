@@ -36,7 +36,7 @@ final class DateIntervalLayoutTest extends AbstractFlowbiteLayoutTestCase
         $html = $this->renderRow($form->createView());
 
         $this->assertMatchesXpath($html,
-            '/div
+            '/fieldset
                 [count(.//select[contains(@class, "border-danger-subtle")])=3]
                 [count(.//p[@id="name_error_0"])=1]
             '

@@ -168,7 +168,8 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
 
         $html = $this->renderRow($form->createView());
 
-        $this->assertMatchesXpath($html, '//*[@id="name"][@aria-describedby="custom name_error_0 name_help"]');
+        $this->assertMatchesXpath($html, '//*[@aria-describedby="custom name_error_0 name_help"]');
+        $this->assertSame(1, substr_count($html, 'aria-describedby='));
     }
 
     public static function describedProvider(): \Generator
@@ -275,5 +276,47 @@ final class SupportLayoutTest extends AbstractFlowbiteLayoutTestCase
         yield 'switch' => [SwitchType::class, [], 1];
         yield 'date' => [DateType::class, ['widget' => 'choice'], 3];
         yield 'hidden' => [HiddenType::class, [], 0];
+    }
+
+    /**
+     * @param class-string         $type
+     * @param array<string, mixed> $options
+     */
+    #[DataProvider('compoundProvider')]
+    public function testCompoundRowIsAFieldset(string $type, array $options, int $controls): void
+    {
+        $form = $this->factory->createNamed('name', $type, null, $options + ['help' => 'Help text test!']);
+        $form->submit(null);
+        $form->addError(new FormError('[trans]Error message[/trans]'));
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html, \sprintf(
+            '/fieldset
+                [@class="min-w-0 mb-3"]
+                [@aria-describedby="name_error_0 name_help"]
+                [not(@aria-invalid)]
+                [./legend[1][not(@for)][contains(@class, "text-fg-danger-strong")]]
+                [./div[@id="name"][not(@aria-invalid)][not(@aria-describedby)]]
+                [count(.//*[@aria-invalid="true"])=%d]
+            ', $controls));
+    }
+
+    public static function compoundProvider(): \Generator
+    {
+        $choices = ['choices' => ['Foo' => 'foo', 'Bar' => 'bar']];
+
+        yield 'expanded choice' => [ChoiceType::class, ['expanded' => true] + $choices, 2];
+        yield 'card choice' => [CardChoiceType::class, $choices, 2];
+        yield 'date' => [DateType::class, ['widget' => 'choice'], 3];
+    }
+
+    public function testCompoundRowWithoutLabel(): void
+    {
+        $form = $this->factory->createNamed('name', DateType::class, null, ['widget' => 'choice', 'label' => false, 'row_attr' => ['class' => 'mb-6']]);
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html, '/fieldset[@class="min-w-0 mb-6"][not(./legend)][not(@aria-describedby)]');
     }
 }
