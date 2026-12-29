@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class CardChoiceType extends AbstractType
 {
@@ -39,7 +40,13 @@ final class CardChoiceType extends AbstractType
                     : $description[$keys[$value]] ?? null;
             }
 
-            $entryView->vars['description'] = $entryDescription;
+            $help = $entryView->vars['help'];
+            $entryView->vars['description'] = $entryDescription ?? $help;
+            $entryView->vars['description_html'] = null === $entryDescription && $entryView->vars['help_html'];
+            // The trans filter rejects parameters for translatable objects
+            $entryView->vars['description_translation_parameters'] = null === $entryDescription && !$help instanceof TranslatableInterface ? $entryView->vars['help_translation_parameters'] : [];
+            // Already displayed as the description, form_row() would print it twice
+            $entryView->vars['help'] = null;
             array_splice($entryView->vars['block_prefixes'], -1, 0, 'card_choice_entry');
             $entryView->vars['cache_key'] .= '_card_choice_entry';
         }
