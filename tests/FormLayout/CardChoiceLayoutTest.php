@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace TalesFromADev\FlowbiteBundle\Tests\FormLayout;
 
+use Symfony\Component\Form\ChoiceList\Factory\Cache\ChoiceHelp;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\Translation\TranslatableMessage;
 use TalesFromADev\FlowbiteBundle\Form\Type\CardChoiceType;
 use TalesFromADev\FlowbiteBundle\Tests\AbstractFlowbiteLayoutTestCase;
 
@@ -143,6 +145,76 @@ final class CardChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
         );
     }
 
+    public function testChoiceHelp(): void
+    {
+        $this->requireChoiceHelp();
+
+        $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
+            'choices' => self::CHOICES,
+            'choice_help' => ['Choice&A' => 'Help <b>A</b>'],
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [./label[1]/span/span[2][@class="block select-none text-sm text-body"][not(./b)][.="[trans]Help <b>A</b>[/trans]"]]
+                [./label[2][count(./span/span)=1]]
+            '
+        );
+    }
+
+    public function testChoiceHelpHtml(): void
+    {
+        $this->requireChoiceHelp();
+
+        $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
+            'choices' => self::CHOICES,
+            'choice_help' => static fn (): string => 'Help <b>HTML</b>',
+            'choice_description' => ['Choice&A' => 'Description <b>A</b>'],
+            'help_html' => true,
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [./label[1]/span/span[2][not(./b)][.="[trans]Description <b>A</b>[/trans]"]]
+                [./label[2]/span/span[2][./b[.="HTML"]]]
+            '
+        );
+    }
+
+    public function testChoiceHelpTranslationParameters(): void
+    {
+        $this->requireChoiceHelp();
+
+        $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
+            'choices' => ['String' => 'a', 'Translatable' => 'b', 'Description' => 'c'],
+            'choice_help' => ['String' => 'Before %hour%', 'Translatable' => new TranslatableMessage('At %hour%', ['%hour%' => '12:00'])],
+            'choice_description' => ['Description' => 'After %hour%'],
+            'help_translation_parameters' => ['%hour%' => '18:00'],
+        ]);
+
+        $this->assertWidgetMatchesXpath($form->createView(), [],
+            '/div
+                [./label[1]/span/span[2][.="[trans]Before 18:00[/trans]"]]
+                [./label[2]/span/span[2][.="[trans]At 12:00[/trans]"]]
+                [./label[3]/span/span[2][.="[trans]After %hour%[/trans]"]]
+            '
+        );
+    }
+
+    public function testChoiceHelpIsNotRepeatedInTheEntryRow(): void
+    {
+        $this->requireChoiceHelp();
+
+        $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
+            'choices' => self::CHOICES,
+            'choice_help' => static fn (): string => 'Help',
+        ]);
+
+        $html = $this->renderRow($form->createView()[0]);
+
+        $this->assertMatchesXpath($html, '/div[count(.//*[text()="[trans]Help[/trans]"])=1][not(.//*[@aria-describedby])]');
+    }
+
     public function testCardsError(): void
     {
         $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
@@ -254,5 +326,12 @@ final class CardChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
         $this->expectException(InvalidOptionsException::class);
 
         $this->factory->createNamed('name', CardChoiceType::class, null, ['expanded' => false]);
+    }
+
+    private function requireChoiceHelp(): void
+    {
+        if (!class_exists(ChoiceHelp::class)) {
+            $this->markTestSkipped('The "choice_help" option requires symfony/form 8.2 or higher.');
+        }
     }
 }

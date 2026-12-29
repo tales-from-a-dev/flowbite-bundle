@@ -69,6 +69,18 @@ $builder->add('plan', CardChoiceType::class, [
 ]);
 ```
 
+With Symfony 8.2 or higher, you can also use the native `choice_help` option of `ChoiceType`, which is displayed in the same place. It accepts a property path too, and is rendered as HTML when the `help_html` option is `true`:
+
+```php
+$builder->add('plan', CardChoiceType::class, [
+    'choices' => $plans,
+    'choice_label' => 'name',
+    'choice_help' => 'description',
+]);
+```
+
+When a choice has both, `choice_description` is displayed. It is always escaped, whatever the value of `help_html`.
+
 ## SwitchType
 
 The `SwitchType` type has the same behavior as the `CheckboxType` type and allows to display a checkbox as a [toggle switch](https://flowbite.com/docs/forms/toggle/):

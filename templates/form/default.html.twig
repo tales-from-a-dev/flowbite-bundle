@@ -99,8 +99,9 @@
                 </span>
             {%- endif -%}
             {%- if description is not empty -%}
+                {%- set description = translation_domain is same as(false) ? description : description|trans(description_translation_parameters, translation_domain) -%}
                 <span class="{{ description_class|trim|tailwind_merge }}">
-                    {{- translation_domain is same as(false) ? description : description|trans({}, translation_domain) -}}
+                    {{- description_html ? description|raw : description -}}
                 </span>
             {%- endif -%}
         </span>
