@@ -36,7 +36,7 @@ $fields = [
     'checkbox' => [CheckboxType::class],
     'radio' => [RadioType::class],
     'switch' => [SwitchType::class],
-    'cards' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'choice_description' => ['One' => 'Description']]],
+    'cards' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'choice_help' => ['One' => 'Description']]],
     'list' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'layout' => 'list']],
     'horizontal-list' => [CardChoiceType::class, ['choices' => ['One' => 1, 'Two' => 2], 'layout' => 'horizontal_list']],
     'file' => [FileType::class],

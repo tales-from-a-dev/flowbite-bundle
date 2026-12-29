@@ -26,7 +26,8 @@ class OrderType extends AbstractType
                     'Standard' => 'standard',
                     'Express' => 'express',
                 ],
-                'choice_description' => [
+                // Symfony 8.2 or higher, use "choice_description" with older versions
+                'choice_help' => [
                     'Standard' => 'Delivered in 3 to 5 days',
                     'Express' => 'Delivered tomorrow',
                 ],
@@ -55,21 +56,11 @@ $builder->add('delivery', CardChoiceType::class, [
 ]);
 ```
 
-### `choice_description`
+### `choice_help`
 
-**type**: `array`, `callable` or `null` **default**: `null`
+**type**: `array`, `callable`, `string` or `null` **default**: `null`
 
-The text displayed under the label of each choice. It is translated like the label. Use an array with the same keys as `choices`, or a callable that returns the description, or `null` for none:
-
-```php
-$builder->add('plan', CardChoiceType::class, [
-    'choices' => $plans,
-    'choice_label' => 'name',
-    'choice_description' => fn (Plan $plan, int|string $key, string $value): ?string => $plan->getDescription(),
-]);
-```
-
-With Symfony 8.2 or higher, you can also use the native `choice_help` option of `ChoiceType`, which is displayed in the same place. It accepts a property path too, and is rendered as HTML when the `help_html` option is `true`:
+The text displayed under the label of each choice. This is the native option of `ChoiceType`, available with Symfony 8.2 or higher. Use an array with the same keys as `choices`, a property path, or a callable that returns the text, or `null` for none:
 
 ```php
 $builder->add('plan', CardChoiceType::class, [
@@ -79,7 +70,26 @@ $builder->add('plan', CardChoiceType::class, [
 ]);
 ```
 
-When a choice has both, `choice_description` is displayed. It is always escaped, whatever the value of `help_html`.
+It is translated like the label, with the `help_translation_parameters` of the field, and rendered as HTML when the `help_html` option is `true`.
+
+### `choice_description`
+
+**type**: `array`, `callable` or `null` **default**: `null`
+
+> [!WARNING]
+> With Symfony 8.2 or higher, this option is deprecated since version 1.3 of the bundle and will be removed in 2.0. Use `choice_help` instead.
+
+The equivalent of `choice_help` for older versions of Symfony. It accepts an array or a callable, but no property path:
+
+```php
+$builder->add('plan', CardChoiceType::class, [
+    'choices' => $plans,
+    'choice_label' => 'name',
+    'choice_description' => fn (Plan $plan, int|string $key, string $value): ?string => $plan->getDescription(),
+]);
+```
+
+It is always escaped, whatever the value of `help_html`, and is displayed instead of `choice_help` when a choice has both.
 
 ## SwitchType
 

@@ -63,6 +63,11 @@ final class CardChoiceType extends AbstractType
         $resolver->setAllowedValues('expanded', true);
         $resolver->setAllowedValues('layout', ['cards', 'list', 'horizontal_list']);
         $resolver->setAllowedTypes('choice_description', ['null', 'array', 'callable']);
+
+        // Symfony 8.2 or higher
+        if ($resolver->isDefined('choice_help')) {
+            $resolver->setDeprecated('choice_description', 'tales-from-a-dev/flowbite-bundle', '1.3', 'The "%name%" option is deprecated, use "choice_help" instead.');
+        }
     }
 
     public function getParent(): ?string

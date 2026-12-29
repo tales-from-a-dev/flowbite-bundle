@@ -328,6 +328,58 @@ final class CardChoiceLayoutTest extends AbstractFlowbiteLayoutTestCase
         $this->factory->createNamed('name', CardChoiceType::class, null, ['expanded' => false]);
     }
 
+    public function testChoiceDescriptionIsDeprecated(): void
+    {
+        $this->requireChoiceHelp();
+
+        $deprecations = $this->collectDeprecations(['choice_description' => ['Choice&A' => 'Description']]);
+
+        $this->assertSame(['Since tales-from-a-dev/flowbite-bundle 1.3: The "choice_description" option is deprecated, use "choice_help" instead.'], $deprecations);
+    }
+
+    public function testChoiceHelpIsNotDeprecated(): void
+    {
+        $this->requireChoiceHelp();
+
+        $deprecations = $this->collectDeprecations(['choice_help' => ['Choice&A' => 'Help']]);
+
+        $this->assertSame([], $deprecations);
+    }
+
+    public function testChoiceDescriptionIsNotDeprecatedWithoutChoiceHelp(): void
+    {
+        if (class_exists(ChoiceHelp::class)) {
+            $this->markTestSkipped('The "choice_help" option exists since symfony/form 8.2.');
+        }
+
+        $deprecations = $this->collectDeprecations(['choice_description' => ['Choice&A' => 'Description']]);
+
+        $this->assertSame([], $deprecations);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return list<string>
+     */
+    private function collectDeprecations(array $options): array
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $type, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            $this->factory->createNamed('name', CardChoiceType::class, null, ['choices' => self::CHOICES] + $options)->createView();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $deprecations;
+    }
+
     private function requireChoiceHelp(): void
     {
         if (!class_exists(ChoiceHelp::class)) {
