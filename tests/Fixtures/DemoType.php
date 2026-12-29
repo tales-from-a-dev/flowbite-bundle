@@ -170,7 +170,7 @@ final class DemoType extends AbstractType
                     'Foo' => 'foo',
                     'Bar' => 'bar',
                 ],
-                'choice_description' => [
+                'choice_help' => [
                     'Foo' => 'Foo description',
                     'Bar' => 'Bar description',
                 ],
